@@ -212,7 +212,7 @@ async fn lan_lane(app: &AppHandle, deep: bool, cancel: CancellationToken) {
             }
             // Until the sweep ends, the lane reports sweep progress only.
             if swept.load(std::sync::atomic::Ordering::Relaxed) {
-                let label = Txt::new(format!("Examen de {}", host.ip), format!("Examining {}", host.ip));
+                let label = Txt::key("p.examining").with("ip", host.ip);
                 let n = probed.load(std::sync::atomic::Ordering::Relaxed);
                 let f = found.load(std::sync::atomic::Ordering::Relaxed);
                 progress(&app, Progress { lane: Lane::Lan, done: n, total: f, label: Some(label), finished: false, error: None });
@@ -251,7 +251,7 @@ async fn lan_lane(app: &AppHandle, deep: bool, cancel: CancellationToken) {
                 }
             }
             SweepEvent::Progress { done, total } => {
-                let label = Txt::new("Recherche des appareils", "Looking for devices");
+                let label = Txt::key("p.looking");
                 progress(app, Progress { lane: Lane::Lan, done, total, label: Some(label), finished: false, error: None });
             }
         }
@@ -358,15 +358,9 @@ pub async fn wifi_lane(app: &AppHandle, cancel: CancellationToken) {
 }
 
 fn in_range(n: u32) -> Txt {
-    Txt::new(
-        if n <= 1 { format!("{n} appareil à portée") } else { format!("{n} appareils à portée") },
-        if n == 1 { format!("{n} device in range") } else { format!("{n} devices in range") },
-    )
+    Txt::key("p.in_range").with("n", n)
 }
 
 fn networks_visible(n: u32) -> Txt {
-    Txt::new(
-        if n <= 1 { format!("{n} réseau visible") } else { format!("{n} réseaux visibles") },
-        if n == 1 { format!("{n} network visible") } else { format!("{n} networks visible") },
-    )
+    Txt::key("p.networks").with("n", n)
 }

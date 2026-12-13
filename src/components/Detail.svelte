@@ -13,7 +13,7 @@
 
   function copy() {
     // French puts a non-breaking space before the colon.
-    const sep = prefs.lang === 'fr' ? ' : ' : ': '
+    const sep = prefs.lang === 'fr' ? '\u00a0: ' : ': '
     const lines = [
       `${title(d)} (${t(`v.${v}` as Key)})`,
       describe(d),

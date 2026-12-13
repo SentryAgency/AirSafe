@@ -1,7 +1,7 @@
 {
   "name": "airsafe",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
@@ -11,17 +11,21 @@
     "tauri": "tauri",
     "data": "python scripts/build_data.py",
     "brand": "node scripts/make_brand.mjs",
+    "pdf-fonts": "node scripts/make_pdf_fonts.mjs",
     "release": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release.ps1"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.13.0"
+    "@tauri-apps/api": "^2.13.0",
+    "pdfmake": "^0.2.23"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tauri-apps/cli": "^2.13.0",
+    "@types/pdfmake": "^0.2.13",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "typescript": "^6.0.3",
-    "vite": "^8.4.1"
+    "vite": "^8.4.1",
+    "wawoff2": "^2.0.1"
   }
 }

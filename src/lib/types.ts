@@ -1,7 +1,8 @@
 // Mirror of src-tauri/src/model.rs (what the backend sends) and of the IPC contract in lib.rs.
 
-export type Lang = 'fr' | 'en'
-export interface Txt { fr: string; en: string }
+export type Lang = 'fr' | 'en' | 'de' | 'es' | 'it' | 'ru'
+/** A text sent by the Rust side: the key of a dictionary entry in src/lib/locales and its parameters. */
+export interface Txt { k: string; p?: Record<string, string> }
 
 export type Source = 'lan' | 'ble' | 'wifi'
 export type Kind =

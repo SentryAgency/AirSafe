@@ -1,7 +1,8 @@
 <script lang="ts">
   import { CHECKLIST } from '../lib/checklist'
   import { t, type Key } from '../lib/i18n'
-  import { app, exportReport, saveReportOptions, toggleCheck } from '../lib/state.svelte'
+  import { app, saveReportOptions, toggleCheck } from '../lib/state.svelte'
+  import ExportMenu from './ExportMenu.svelte'
 
   const done = $derived(CHECKLIST.filter((c) => app.checks[c.id]).length)
   const tests = CHECKLIST.filter((c) => c.group === 'tests')
@@ -44,16 +45,13 @@
     <div class="grp">
       <h2>{t('rep.title')}</h2>
       <p class="muted">{t('rep.text')}</p>
-      {#if app.phase !== 'done'}<p class="faint">{t('rep.noScan')}</p>{/if}
+      {#if app.phase !== 'done' && !Object.keys(app.devices).length}<p class="faint">{t('rep.noScan')}</p>{/if}
     </div>
     <div class="opts">
       <label><input type="checkbox" bind:checked={() => app.report.known, (v) => ((app.report.known = v), saveReportOptions())} />{t('rep.known')}</label>
       <label><input type="checkbox" bind:checked={() => app.report.mask, (v) => ((app.report.mask = v), saveReportOptions())} />{t('rep.mask')}</label>
     </div>
-    <div class="two">
-      <button class="btn primary" onclick={() => exportReport('html')}>{t('rep.html')}</button>
-      <button class="btn" onclick={() => exportReport('json')}>{t('rep.json')}</button>
-    </div>
+    <ExportMenu label={t('rep.export')} primary block />
     <div class="grp found">
       <h2>{t('found.title')}</h2>
       <ol class="muted">
@@ -97,8 +95,6 @@
   .grp p, ol { font-size: 12.5px; line-height: 1.5; }
   .opts { display: flex; flex-direction: column; gap: 9px; }
   .opts label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; }
-  .two { display: flex; gap: 8px; }
-  .two .primary { flex: 1 1 auto; min-width: 0; }
   .found { padding-top: 16px; border-top: 1px solid var(--line); }
   ol { padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
   ol li::marker { color: var(--text3); }

@@ -43,16 +43,24 @@ pub fn now_ms() -> u64 {
         .unwrap_or(0)
 }
 
-/// UI text in both supported languages.
+/// UI text: the key of an entry in src/lib/locales, which the interface translates into the user's language,
+/// and the values of its {placeholders}.
 #[derive(Debug, Clone, Serialize, PartialEq, Eq, Default)]
 pub struct Txt {
-    pub fr: String,
-    pub en: String,
+    pub k: String,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub p: BTreeMap<String, String>,
 }
 
 impl Txt {
-    pub fn new(fr: impl Into<String>, en: impl Into<String>) -> Self {
-        Self { fr: fr.into(), en: en.into() }
+    pub fn key(k: impl Into<String>) -> Self {
+        Self { k: k.into(), p: BTreeMap::new() }
+    }
+
+    /// Sets the value of {name} in the translated text.
+    pub fn with(mut self, name: &str, value: impl ToString) -> Self {
+        self.p.insert(name.to_owned(), value.to_string());
+        self
     }
 }
 
@@ -182,6 +190,19 @@ pub struct DiscoveryInfo {
     pub mdns_services: Vec<MdnsService>,
     pub upnp: Vec<UpnpInfo>,
     pub onvif: Option<OnvifInfo>,
+    /// Answers to the vendor search protocols of low-cost cameras (lan/vendor.rs).
+    pub vendor: Vec<VendorInfo>,
+}
+
+/// What a vendor discovery protocol revealed about one IP.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct VendorInfo {
+    /// Protocol id read by the signature rules: `pppp`, `dvrip`...
+    pub proto: String,
+    /// Device type or model, when the answer gives one.
+    pub model: Option<String>,
+    /// Public part of the device ID, such as the P2P prefix. Never the full cloud ID.
+    pub id: Option<String>,
 }
 
 /* ------------------------------------------------------------------ */

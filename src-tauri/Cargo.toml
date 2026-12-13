@@ -1,9 +1,9 @@
 [package]
 name = "airsafe"
-version = "2.0.0"
+version = "2.1.0"
 license = "GPL-3.0-only"
 description = "Hidden camera and tracker detection for rentals"
-authors = ["Osiris"]
+authors = ["Sentry"]
 edition = "2021"
 rust-version = "1.85"
 

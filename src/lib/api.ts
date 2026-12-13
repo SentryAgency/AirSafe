@@ -10,6 +10,8 @@ export const inTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in
 
 interface Backend {
   invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T>
+  /** Binary payload (the PDF report) sent as raw bytes instead of JSON. */
+  invokeRaw<T>(cmd: string, body: Uint8Array, headers: Record<string, string>): Promise<T>
   listen<T>(event: string, cb: (payload: T) => void): Promise<() => void>
 }
 
@@ -18,6 +20,7 @@ function be(): Promise<Backend> {
   backend ??= inTauri
     ? Promise.resolve({
         invoke: <T>(cmd: string, args?: Record<string, unknown>) => tauriInvoke<T>(cmd, args),
+        invokeRaw: <T>(cmd: string, body: Uint8Array, headers: Record<string, string>) => tauriInvoke<T>(cmd, body, { headers }),
         listen: <T>(event: string, cb: (p: T) => void) => tauriListen<T>(event, (e) => cb(e.payload)),
       })
     : import('./mock').then((m) => m.mock as Backend)
@@ -38,6 +41,7 @@ export const api = {
   openWeb: (url: string) => call<void>('open_web', { url }),
   openSentry: () => call<void>('open_sentry'),
   saveReport: (name: string, content: string) => call<string>('save_report', { name, content }),
+  saveReportBytes: async (name: string, bytes: Uint8Array) => (await be()).invokeRaw<string>('save_report_bytes', bytes, { 'x-report-name': name }),
   reveal: (path: string) => call<void>('reveal', { path }),
 
   async subscribe(h: { device: (d: Device) => void; progress: (p: Progress) => void; done: (d: ScanDone) => void }) {

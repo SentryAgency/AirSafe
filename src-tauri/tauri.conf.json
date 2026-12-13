@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "AirSafe",
   "mainBinaryName": "AirSafe",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "identifier": "app.airsafe.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -20,7 +20,9 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "publisher": "Osiris",
+    "publisher": "Sentry",
+    "copyright": "Sentry, sentry-agency.com",
+    "homepage": "https://sentry-agency.com",
     "category": "Utility",
     "shortDescription": "Stay safe in your Airbnb rental.",
     "longDescription": "AirSafe checks the local network, nearby Bluetooth devices and Wi-Fi access points to find hidden cameras and trackers in a rental.",
@@ -29,7 +31,7 @@
       "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
       "nsis": {
         "installMode": "currentUser",
-        "languages": ["French", "English"],
+        "languages": ["English", "French", "German", "Spanish", "Italian", "Russian"],
         "displayLanguageSelector": false,
         "compression": "lzma",
         "installerIcon": "icons/icon.ico"

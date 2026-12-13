@@ -1,4 +1,5 @@
-//! Multicast discovery: mDNS / DNS-SD, SSDP / UPnP and ONVIF WS-Discovery, plus reverse DNS.
+//! Multicast discovery: mDNS / DNS-SD, SSDP / UPnP and ONVIF WS-Discovery, the vendor search
+//! protocols of low-cost cameras (vendor.rs), plus reverse DNS.
 //!
 //! Each protocol uses its own UDP socket bound to `iface.ip:0`: an ephemeral port, never 5353,
 //! 1900 or 3702, so it neither clashes with the OS responders nor triggers a firewall prompt.
@@ -23,11 +24,11 @@ const SSDP_GROUP: SocketAddrV4 = SocketAddrV4::new(Ipv4Addr::new(239, 255, 255, 
 const WSD_GROUP: SocketAddrV4 = SocketAddrV4::new(Ipv4Addr::new(239, 255, 255, 250), 3702);
 
 /// Every query is sent twice, this far apart (UDP loss).
-const RESEND_AFTER: Duration = Duration::from_secs(1);
+pub(super) const RESEND_AFTER: Duration = Duration::from_secs(1);
 /// Upper bound on the listen window, whatever the caller asks.
 const MAX_LISTEN: Duration = Duration::from_secs(60);
 /// Receive buffer: mDNS allows datagrams up to 9000 bytes.
-const RECV_BUF: usize = 9216;
+pub(super) const RECV_BUF: usize = 9216;
 /// Datagrams handled per protocol; later ones are ignored.
 const MAX_PACKETS: usize = 2048;
 /// Consecutive socket errors after which a protocol gives up.
@@ -115,7 +116,7 @@ const RDNS_TIMEOUT: Duration = Duration::from_millis(1500);
 /* Public API                                                          */
 /* ------------------------------------------------------------------ */
 
-/// Queries the three protocols on `iface`, listens for `listen`, and returns what each IP announced.
+/// Queries every protocol on `iface`, listens for `listen`, and returns what each IP announced.
 pub async fn discover(
     iface: &NetIface,
     listen: Duration,
@@ -123,10 +124,11 @@ pub async fn discover(
 ) -> HashMap<Ipv4Addr, DiscoveryInfo> {
     let subnet = Subnet::new(iface.ip, iface.prefix);
     let deadline = Instant::now() + listen.min(MAX_LISTEN);
-    let (mdns, upnp, onvif) = tokio::join!(
+    let (mdns, upnp, onvif, vendor) = tokio::join!(
         run_mdns(iface.ip, subnet, deadline, &cancel),
         run_ssdp(iface.ip, subnet, deadline, &cancel),
         run_onvif(iface.ip, subnet, deadline, &cancel),
+        super::vendor::run_vendor(iface.ip, subnet, deadline, &cancel),
     );
     let mut out = mdns.into_info(&subnet);
     for (ip, list) in upnp {
@@ -134,6 +136,9 @@ pub async fn discover(
     }
     for (ip, info) in onvif {
         out.entry(ip).or_default().onvif = Some(info);
+    }
+    for (ip, list) in vendor {
+        out.entry(ip).or_default().vendor = list;
     }
     out
 }
@@ -160,19 +165,24 @@ fn clean_rdns(name: &str, ip: Ipv4Addr) -> Option<String> {
 
 /// The interface's IPv4 subnet; only private hosts other than ourselves belong to it.
 #[derive(Debug, Clone, Copy)]
-struct Subnet {
+pub(super) struct Subnet {
     net: u32,
     mask: u32,
     own: Ipv4Addr,
 }
 
 impl Subnet {
-    fn new(ip: Ipv4Addr, prefix: u8) -> Self {
+    pub(super) fn new(ip: Ipv4Addr, prefix: u8) -> Self {
         let mask = u32::MAX.checked_shl(32 - u32::from(prefix.min(32))).unwrap_or(0);
         Self { net: u32::from(ip) & mask, mask, own: ip }
     }
 
-    fn contains(&self, ip: Ipv4Addr) -> bool {
+    /// Directed broadcast address of the subnet.
+    pub(super) fn broadcast(&self) -> Ipv4Addr {
+        Ipv4Addr::from(self.net | !self.mask)
+    }
+
+    pub(super) fn contains(&self, ip: Ipv4Addr) -> bool {
         let v = u32::from(ip);
         if !crate::netinfo::is_private(ip) || ip == self.own || v & self.mask != self.net {
             return false;
@@ -195,7 +205,7 @@ fn multicast_socket(local: Ipv4Addr) -> std::io::Result<UdpSocket> {
 }
 
 /// Trims, drops control characters and caps the length; `None` when nothing is left.
-fn clean(s: &str) -> Option<String> {
+pub(super) fn clean(s: &str) -> Option<String> {
     let out: String = s
         .trim()
         .chars()
@@ -234,14 +244,14 @@ fn new_uuid() -> String {
 }
 
 /// Outcome of one `recv_from` for the receive loops.
-enum Recv<'a> {
+pub(super) enum Recv<'a> {
     Packet(Ipv4Addr, &'a [u8]),
     Skip,
     Fatal,
 }
 
 /// Classifies a `recv_from` result; counts errors so a broken socket cannot spin forever.
-fn classify<'a>(r: std::io::Result<(usize, SocketAddr)>, buf: &'a [u8], packets: &mut usize, errors: &mut u32) -> Recv<'a> {
+pub(super) fn classify<'a>(r: std::io::Result<(usize, SocketAddr)>, buf: &'a [u8], packets: &mut usize, errors: &mut u32) -> Recv<'a> {
     match r {
         Ok((n, SocketAddr::V4(from))) => {
             *errors = 0;

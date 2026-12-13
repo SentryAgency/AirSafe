@@ -3,10 +3,10 @@ import { type UiDevice } from './display'
 import { t } from './i18n'
 import { load, save } from './prefs.svelte'
 import { CHECKLIST } from './checklist'
-import { buildHtml, buildJson, fileName, type ReportInput } from './report'
+import { buildCsv, buildHtml, buildJson, fileName, type ReportFormat, type ReportInput } from './report'
 import type { BleState, Context, Lane, Progress, Verdict, WifiState } from './types'
 
-export type Page = 'overview' | 'lan' | 'ble' | 'wifi' | 'checklist' | 'about'
+export type Page = 'overview' | 'lan' | 'ble' | 'wifi' | 'checklist' | 'found' | 'about'
 export type Phase = 'idle' | 'scanning' | 'done'
 type Lanes = Record<Lane, boolean>
 
@@ -14,6 +14,8 @@ export const BLE_SECONDS = 20
 
 export const app = $state({
   ctx: null as Context | null,
+  /** A report is being written; the export menus wait until it is saved. */
+  exporting: false,
   devices: {} as Record<string, UiDevice>,
   progress: {} as Partial<Record<Lane, Progress>>,
   lanes: { lan: false, ble: false, wifi: false } as Lanes,
@@ -144,7 +146,8 @@ export function saveReportOptions() {
   save('airsafe.report', app.report)
 }
 
-export async function exportReport(kind: 'html' | 'json') {
+export async function exportReport(kind: ReportFormat) {
+  if (app.exporting) return
   const input: ReportInput = {
     ctx: app.ctx,
     devices: Object.values(app.devices).map((d) => ({ ...d, verdict: verdictOf(d) })),
@@ -155,11 +158,17 @@ export async function exportReport(kind: 'html' | 'json') {
     includeKnown: app.report.known,
     maskMac: app.report.mask,
   }
-  const content = kind === 'html' ? buildHtml(input) : buildJson(input)
+  app.exporting = true
   try {
-    const path = await api.saveReport(fileName(kind), content)
+    const name = fileName(kind)
+    const path =
+      kind === 'pdf'
+        ? await api.saveReportBytes(name, await (await import('./report-pdf')).buildPdf(input))
+        : await api.saveReport(name, kind === 'html' ? await buildHtml(input) : kind === 'csv' ? buildCsv(input) : buildJson(input))
     toast(t('toast.saved'), path)
   } catch {
     toast(t('toast.error'))
+  } finally {
+    app.exporting = false
   }
 }

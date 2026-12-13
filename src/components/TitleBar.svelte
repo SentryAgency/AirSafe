@@ -3,7 +3,8 @@
   import Logo from './Logo.svelte'
   import { win } from '../lib/api'
   import { t } from '../lib/i18n'
-  import { prefs, toggleLang, toggleTheme } from '../lib/prefs.svelte'
+  import { prefs, toggleTheme } from '../lib/prefs.svelte'
+  import LangMenu from './LangMenu.svelte'
   import { app } from '../lib/state.svelte'
 
   // macOS keeps its own window buttons (traffic lights) on the left.
@@ -16,7 +17,7 @@
   <span class="cap" data-tauri-drag-region>{t('tb.by')}</span>
   <div class="grow" data-tauri-drag-region></div>
   <button class="wc" class:on={app.page === 'about'} aria-label={t('tb.about')} aria-pressed={app.page === 'about'} onclick={() => (app.page = 'about')}><Icon name="info" /></button>
-  <button class="wc lang" aria-label={t('tb.lang')} onclick={toggleLang}>{prefs.lang.toUpperCase()}</button>
+  <LangMenu />
   <button class="wc" aria-label={t('tb.theme')} onclick={toggleTheme}><Icon name={prefs.theme === 'dark' ? 'moon' : 'sun'} /></button>
   {#if !mac}
     <div class="sep"></div>
@@ -35,6 +36,5 @@
   .wc:hover { background: var(--nav-hover); color: var(--text); }
   .wc:focus-visible { outline-offset: -2px; }
   .wc.on { background: var(--nav-active); color: var(--accent); }
-  .lang { width: auto; padding: 0 12px; font: 500 11px/1 var(--font); letter-spacing: 0.06em; }
   .sep { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
 </style>

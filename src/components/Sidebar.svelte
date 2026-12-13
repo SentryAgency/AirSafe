@@ -5,7 +5,7 @@
   import { app, verdictOf, type Page } from '../lib/state.svelte'
 
   // Page ids double as icon names (see lib/icons.ts).
-  const items: [Exclude<Page, 'checklist' | 'about'>, Key][] = [
+  const items: [Exclude<Page, 'checklist' | 'found' | 'about'>, Key][] = [
     ['overview', 'nav.overview'],
     ['lan', 'nav.lan'],
     ['ble', 'nav.ble'],
@@ -51,6 +51,10 @@
       <circle cx="7" cy="7" r="5.5" />
       {#if checked}<circle cx="7" cy="7" r="5.5" class="arc" stroke-dasharray="{(checked / CHECKLIST.length) * 34.56} 34.56" />{/if}
     </svg>
+  </button>
+  <button class="nav" aria-current={app.page === 'found' ? 'page' : undefined} onclick={() => (app.page = 'found')}>
+    <Icon name="found" />
+    <span class="grow lbl">{t('nav.found')}</span>
   </button>
   <div class="fill"></div>
   <div class="card">

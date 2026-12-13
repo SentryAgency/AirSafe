@@ -7,7 +7,6 @@ use crate::model::*;
 use crate::registry;
 use regex_lite::Regex;
 use serde::Deserialize;
-use std::collections::HashMap;
 use std::sync::OnceLock;
 
 const DB: &str = include_str!("../data/signatures.json");
@@ -20,8 +19,6 @@ const DETAIL_MAX: usize = 120;
 
 #[derive(Deserialize)]
 struct RawDb {
-    texts: HashMap<String, (String, String)>,
-    labels: HashMap<String, (String, String)>,
     rules: Vec<RawRule>,
 }
 
@@ -101,6 +98,8 @@ enum M {
     MdnsTxt { svc: Regex, key: String, vals: Vec<String> },
     Onvif(Regex),
     Upnp(Regex),
+    /// Vendor search answer (lan/vendor.rs), matched against `<proto> id=<id> model=<model>`.
+    Proto(Regex),
     Vendor(Regex),
     BleMfr { co: Vec<u16>, bytes: Bytes, tlv: Vec<u8> },
     BleCompany { co: Vec<u16>, u: Vec<u16>, u_all: Vec<u16> },
@@ -135,7 +134,7 @@ fn hex_bytes(s: &str) -> Result<Vec<u8>, String> {
     (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).map_err(|_| format!("bad hex {s}"))).collect()
 }
 
-fn compile(r: RawRule, texts: &HashMap<String, (String, String)>, labels: &HashMap<String, (String, String)>) -> Result<Rule, String> {
+fn compile(r: RawRule) -> Result<Rule, String> {
     let re = || -> Result<Regex, String> {
         let p = r.re.as_deref().ok_or("missing re")?;
         Regex::new(p).map_err(|e| e.to_string())
@@ -174,6 +173,7 @@ fn compile(r: RawRule, texts: &HashMap<String, (String, String)>, labels: &HashM
         },
         "onvif" => M::Onvif(re()?),
         "upnp" => M::Upnp(re()?),
+        "proto" => M::Proto(re()?),
         "vendor" => M::Vendor(re()?),
         "ble_mfr" => M::BleMfr {
             co: u16s(&r.co)?,
@@ -204,15 +204,10 @@ fn compile(r: RawRule, texts: &HashMap<String, (String, String)>, labels: &HashM
         "r" => (Level::Reassuring, -40),
         other => return Err(format!("unknown level {other}")),
     };
-    let (fr, en) = texts.get(&r.t).ok_or(format!("missing text {}", r.t))?;
-    let label = match &r.l {
-        Some(k) => {
-            let (fr, en) = labels.get(k).ok_or(format!("missing label {k}"))?;
-            Some(Txt::new(fr, en))
-        }
-        None => None,
-    };
-    Ok(Rule { id: r.id, m, kind: r.kind, level, weight: r.w.unwrap_or(base), text: Txt::new(fr, en), label, brand: r.brand })
+    // Texts live in src/lib/locales; the test locale_has_every_key checks that each key exists there.
+    let text = Txt::key(format!("r.{}", r.t));
+    let label = r.l.as_ref().map(|k| Txt::key(format!("l.{k}")));
+    Ok(Rule { id: r.id, m, kind: r.kind, level, weight: r.w.unwrap_or(base), text, label, brand: r.brand })
 }
 
 fn load() -> Result<Vec<Rule>, String> {
@@ -221,7 +216,7 @@ fn load() -> Result<Vec<Rule>, String> {
         .into_iter()
         .map(|r| {
             let id = r.id.clone();
-            compile(r, &raw.texts, &raw.labels).map_err(|e| format!("{id}: {e}"))
+            compile(r).map_err(|e| format!("{id}: {e}"))
         })
         .collect()
 }
@@ -317,9 +312,9 @@ impl Acc {
         }
         if label.is_none() && kind == Kind::Camera && d.source == Source::Lan && verdict >= Verdict::Check {
             label = Some(if verdict == Verdict::Suspect {
-                Txt::new("Caméra IP probable", "Likely IP camera")
+                Txt::key("l.likely_camera")
             } else {
-                Txt::new("Caméra IP possible", "Possible IP camera")
+                Txt::key("l.possible_camera")
             });
         }
         if d.vendor.is_none() {
@@ -360,8 +355,25 @@ pub fn this_device(iface: &NetIface) -> Device {
     d.mac = iface.mac.as_ref().map(fmt_mac);
     d.vendor = iface.mac.as_ref().and_then(registry::mac_vendor).map(str::to_owned);
     d.this_device = true;
-    d.label = Some(Txt::new("Cet ordinateur", "This computer"));
+    d.label = Some(Txt::key("l.this_computer"));
     d
+}
+
+/// Text the `proto` rules match: `pppp id=VSTC model=`.
+fn proto_key(v: &VendorInfo) -> String {
+    format!("{} id={} model={}", v.proto, v.id.as_deref().unwrap_or(""), v.model.as_deref().unwrap_or(""))
+}
+
+/// Evidence detail of a vendor search answer: `PPPP, ID VSTC`.
+fn proto_detail(v: &VendorInfo) -> String {
+    let mut s = v.proto.to_ascii_uppercase();
+    if let Some(id) = &v.id {
+        s.push_str(&format!(", ID {id}"));
+    }
+    if let Some(m) = &v.model {
+        s.push_str(&format!(", {m}"));
+    }
+    s
 }
 
 pub fn lan(
@@ -382,11 +394,11 @@ pub fn lan(
 
     let mut acc = Acc::default();
     if d.gateway {
-        let text = Txt::new("Passerelle du réseau, c'est-à-dire la box ou le routeur du logement.", "Network gateway, that is, the rental's internet router.");
+        let text = Txt::key("r.gateway");
         acc.add("gateway", Kind::Router, Level::Reassuring, -40, text, None);
     }
     if d.mac_random {
-        let text = Txt::new("Adresse MAC privée, comme celles des téléphones et des ordinateurs récents.", "Private MAC address, like those of recent phones and computers.");
+        let text = Txt::key("r.mac_private");
         acc.add("mac-private", Kind::Unknown, Level::Reassuring, -15, text, None);
     }
 
@@ -475,16 +487,19 @@ pub fn lan(
                     acc.rule(r, format!("UPnP {s}"));
                 }
             }
+            M::Proto(re) => {
+                let hit = disc.and_then(|i| i.vendor.iter().find(|v| re.is_match(&proto_key(v))));
+                if let Some(v) = hit {
+                    acc.rule(r, proto_detail(v));
+                }
+            }
             _ => {}
         }
     }
 
     if let Some(p) = probe {
         if let Some(h) = p.rtsp.first() {
-            let text = Txt::new(
-                "Le port RTSP répond. Ce protocole sert à diffuser un flux vidéo en direct.",
-                "The RTSP port answers. This protocol carries live video streams.",
-            );
+            let text = Txt::key("r.rtsp_open");
             acc.add("rtsp-open", Kind::Camera, Level::Medium, 30, text, Some(format!("RTSP {} port {}", h.status, h.port)));
         }
         d.ports = p.open_ports.clone();
@@ -672,7 +687,7 @@ pub fn wifi(obs: &WifiObservation) -> Device {
 
     let mut acc = Acc::default();
     if obs.connected {
-        let text = Txt::new("Réseau auquel cet ordinateur est connecté.", "Network this computer is connected to.");
+        let text = Txt::key("r.connected");
         acc.add("connected", Kind::Router, Level::Reassuring, -40, text, None);
     }
     for r in rules() {
@@ -691,11 +706,11 @@ pub fn wifi(obs: &WifiObservation) -> Device {
         }
     }
     if obs.ssid.is_empty() {
-        let text = Txt::new("Nom de réseau non diffusé.", "Network name not broadcast.");
+        let text = Txt::key("r.hidden_ssid");
         acc.add("hidden", Kind::Unknown, Level::Weak, 0, text, None);
     }
     if obs.auth == "Open" && !obs.connected {
-        let text = Txt::new("Réseau ouvert, sans mot de passe.", "Open network, no password.");
+        let text = Txt::key("r.open_wifi");
         acc.add("open", Kind::Unknown, Level::Weak, 10, text, None);
     }
     acc.apply(&mut d);
@@ -741,6 +756,27 @@ mod tests {
             service_data: BTreeMap::new(),
             first_seen: 0,
             last_seen: 0,
+        }
+    }
+
+    /// Every text key the Rust side can send must exist in the reference dictionary of the interface.
+    #[test]
+    fn locale_has_every_key() {
+        let fr = include_str!("../../src/lib/locales/fr.ts");
+        let has = |k: &str| fr.contains(&format!("'{k}':")) || fr.contains(&format!("\"{k}\":"));
+        let raw: RawDb = serde_json::from_str(DB).unwrap();
+        for r in &raw.rules {
+            assert!(has(&format!("r.{}", r.t)), "rule {} uses missing text r.{}", r.id, r.t);
+            if let Some(l) = &r.l {
+                assert!(has(&format!("l.{l}")), "rule {} uses missing label l.{l}", r.id);
+            }
+        }
+        let code = [include_str!("score.rs"), include_str!("scan.rs")].concat();
+        let mut rest = code.as_str();
+        while let Some(i) = rest.find("Txt::key(\"") {
+            rest = &rest[i + 10..];
+            let k = &rest[..rest.find('"').unwrap()];
+            assert!(has(k), "missing text {k}");
         }
     }
 
@@ -809,7 +845,7 @@ mod tests {
         o.manufacturer.insert(0x004C, p);
         let d = ble(&o);
         assert_eq!((d.kind, d.verdict), (Kind::Tracker, Verdict::Suspect));
-        assert_eq!(d.label.as_ref().map(|l| l.en.as_str()), Some("AirTag away from its owner"));
+        assert_eq!(d.label.as_ref().map(|l| l.k.as_str()), Some("l.airtag"));
     }
 
     #[test]

@@ -12,6 +12,7 @@ mod wifi;
 use model::{BleState, NetError, NetIface, WifiState};
 use scan::{ScanOptions, ScanState};
 use serde::Serialize;
+use std::collections::HashSet;
 use std::net::Ipv4Addr;
 use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
@@ -106,6 +107,37 @@ fn open_sentry() -> Result<(), String> {
     tauri_plugin_opener::open_url("https://sentry-agency.com", None::<&str>).map_err(|e| e.to_string())
 }
 
+/// Opens an official page cited by the "found something" kit (platform help, law, police, data protection).
+/// Only the addresses written in data/kit.json are accepted, so this command cannot open anything else.
+#[tauri::command]
+fn open_link(url: String) -> Result<(), String> {
+    if !kit_links().contains(&url) {
+        return Err("url".into());
+    }
+    tauri_plugin_opener::open_url(url, None::<&str>).map_err(|e| e.to_string())
+}
+
+fn kit_links() -> &'static HashSet<String> {
+    fn collect(v: &serde_json::Value, out: &mut HashSet<String>) {
+        match v {
+            serde_json::Value::String(s) if s.starts_with("https://") => {
+                out.insert(s.clone());
+            }
+            serde_json::Value::Array(a) => a.iter().for_each(|v| collect(v, out)),
+            serde_json::Value::Object(o) => o.values().for_each(|v| collect(v, out)),
+            _ => {}
+        }
+    }
+    static LINKS: OnceLock<HashSet<String>> = OnceLock::new();
+    LINKS.get_or_init(|| {
+        let mut out = HashSet::new();
+        if let Ok(v) = serde_json::from_str(include_str!("../data/kit.json")) {
+            collect(&v, &mut out);
+        }
+        out
+    })
+}
+
 /// Rebuilds `http(s)://<private IPv4>[:port]/` from a URL, so nothing else (user info,
 /// another host, a path) can reach the browser.
 fn local_url(url: &str) -> Option<String> {
@@ -128,14 +160,14 @@ fn local_url(url: &str) -> Option<String> {
     })
 }
 
-/// Writes a report into the Downloads folder and returns its path.
-#[tauri::command]
-fn save_report(app: AppHandle, name: String, content: String) -> Result<String, String> {
+/// Writes a report into the Downloads folder and returns its path. Only a plain file name with one of the
+/// allowed extensions is accepted, so the frontend cannot write anywhere else.
+fn write_report(app: &AppHandle, name: &str, allowed: &[&str], bytes: &[u8]) -> Result<String, String> {
     let safe: String = name
         .chars()
         .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
         .collect();
-    let ext_ok = safe.ends_with(".html") || safe.ends_with(".json");
+    let ext_ok = allowed.iter().any(|ext| safe.ends_with(ext));
     if safe.is_empty() || safe.starts_with('.') || !ext_ok {
         return Err("name".into());
     }
@@ -144,13 +176,47 @@ fn save_report(app: AppHandle, name: String, content: String) -> Result<String, 
         .download_dir()
         .or_else(|_| app.path().document_dir())
         .map_err(|e| e.to_string())?;
-    let path = dir.join(safe);
-    std::fs::write(&path, content).map_err(|e| e.to_string())?;
-    let shown = path.to_string_lossy().into_owned();
-    if let Ok(mut last) = LAST_REPORT.lock() {
-        *last = Some(path);
+    // Never replace an existing file: two exports in the same minute (one with masked MAC addresses, one
+    // without, say) get "-2", "-3" and so on before the extension.
+    let (stem, ext) = safe.rsplit_once('.').ok_or("name")?;
+    for n in 1..100 {
+        let path = if n == 1 { dir.join(&safe) } else { dir.join(format!("{stem}-{n}.{ext}")) };
+        let mut file = match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+            Ok(file) => file,
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e.to_string()),
+        };
+        std::io::Write::write_all(&mut file, bytes).map_err(|e| e.to_string())?;
+        let shown = path.to_string_lossy().into_owned();
+        if let Ok(mut last) = LAST_REPORT.lock() {
+            *last = Some(path);
+        }
+        return Ok(shown);
     }
-    Ok(shown)
+    Err("exists".into())
+}
+
+/// Text reports: HTML page, CSV table, JSON data.
+#[tauri::command]
+fn save_report(app: AppHandle, name: String, content: String) -> Result<String, String> {
+    write_report(&app, &name, &[".html", ".csv", ".json"], content.as_bytes())
+}
+
+/// PDF report, sent as raw bytes with its file name in the `x-report-name` header.
+#[tauri::command]
+fn save_report_bytes(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<String, String> {
+    let name = request
+        .headers()
+        .get("x-report-name")
+        .and_then(|v| v.to_str().ok())
+        .ok_or("name")?;
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("body".into());
+    };
+    if !bytes.starts_with(b"%PDF-") {
+        return Err("body".into());
+    }
+    write_report(&app, name, &[".pdf"], bytes)
 }
 
 /// Last report written by `save_report`: the only file `reveal` will show.
@@ -196,8 +262,10 @@ pub fn run() {
             refresh_wifi,
             open_location_settings,
             open_sentry,
+            open_link,
             open_web,
             save_report,
+            save_report_bytes,
             reveal
         ])
         .setup(move |app| {
@@ -228,7 +296,7 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::local_url;
+    use super::{kit_links, local_url};
 
     #[test]
     fn web_urls_stay_local() {

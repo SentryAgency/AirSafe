@@ -9,6 +9,7 @@
   import Wifi from './components/Wifi.svelte'
   import Checklist from './components/Checklist.svelte'
   import About from './components/About.svelte'
+  import Kit from './components/Kit.svelte'
   import Toast from './components/Toast.svelte'
   import { app, init } from './lib/state.svelte'
 
@@ -38,6 +39,8 @@
         <Wifi />
       {:else if app.page === 'about'}
         <About />
+      {:else if app.page === 'found'}
+        <Kit />
       {:else}
         <Checklist />
       {/if}

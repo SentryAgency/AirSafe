@@ -4,6 +4,7 @@
   import { api } from '../lib/api'
   import { t } from '../lib/i18n'
   import { SLOGAN } from '../lib/brand'
+  import mask from '../assets/sentry-mask.png'
 </script>
 
 <div class="page">
@@ -28,7 +29,10 @@
       <p>{t('about.text')}</p>
 
       <div class="sentry">
-        <h2>Sentry</h2>
+        <div class="sh">
+          <img src={mask} alt="" width="21" height="32" />
+          <div><h2>Sentry</h2><p class="tag">{t('about.sentryTag')}</p></div>
+        </div>
         <p class="muted">{t('about.sentry')}</p>
         <button class="btn primary" onclick={() => api.openSentry()}>sentry-agency.com<Icon name="external" size={13} /></button>
       </div>
@@ -49,4 +53,7 @@
   .slogan { margin: 2px 0 4px; font-size: 13px; color: var(--text2); }
   .sentry { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
   .sentry .btn { margin-top: 4px; }
+  .sh { display: flex; align-items: center; gap: 12px; }
+  .sh h2 { margin: 0; }
+  .tag { margin: 1px 0 0; font-size: 13px; font-weight: 500; color: var(--accent); }
 </style>

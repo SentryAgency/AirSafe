@@ -4,7 +4,8 @@
   import { address, describe, kindLabel, shortVendor, sortDevices, subnet, title, type UiDevice } from '../lib/display'
   import { arrowNav } from '../lib/listnav'
   import { t, type Key } from '../lib/i18n'
-  import { app, exportReport, startScan, verdictOf } from '../lib/state.svelte'
+  import { app, startScan, verdictOf } from '../lib/state.svelte'
+  import ExportMenu from './ExportMenu.svelte'
   import type { Verdict } from '../lib/types'
 
   let { mode }: { mode: 'results' | 'lan' } = $props()
@@ -56,7 +57,7 @@
           {#if summary}<p class="sub">{summary}</p>{/if}
         </div>
         <button class="btn" onclick={() => startScan()}>{t('res.rerun')}</button>
-        <button class="btn primary" onclick={() => exportReport('html')}>{t('res.export')}</button>
+        <ExportMenu label={t('res.export')} primary />
       {:else}
         <div class="ttl">
           <h1>{t('nav.lan')}</h1>

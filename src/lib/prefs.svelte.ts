@@ -19,12 +19,22 @@ export function save(key: string, value: unknown) {
   }
 }
 
+/** First language of the system that the app speaks, else English. */
+function systemLang(): Lang {
+  const all: Lang[] = ['fr', 'en', 'de', 'es', 'it', 'ru']
+  for (const tag of navigator.languages ?? [navigator.language]) {
+    const base = tag.toLowerCase().split('-')[0] as Lang
+    if (all.includes(base)) return base
+  }
+  return 'en'
+}
+
 const sys = matchMedia('(prefers-color-scheme: light)')
 const storedTheme = load<Theme | null>('airsafe.theme', null)
 let themeChosen = storedTheme != null
 
 export const prefs = $state({
-  lang: load<Lang | null>('airsafe.lang', null) ?? (navigator.language.toLowerCase().startsWith('fr') ? 'fr' : 'en'),
+  lang: load<Lang | null>('airsafe.lang', null) ?? systemLang(),
   theme: storedTheme ?? (sys.matches ? 'light' : 'dark'),
 } as { lang: Lang; theme: Theme })
 
@@ -47,8 +57,8 @@ export function toggleTheme() {
   apply()
 }
 
-export function toggleLang() {
-  prefs.lang = prefs.lang === 'fr' ? 'en' : 'fr'
+export function setLang(lang: Lang) {
+  prefs.lang = lang
   save('airsafe.lang', prefs.lang)
   apply()
 }

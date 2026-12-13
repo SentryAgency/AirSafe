@@ -24,13 +24,15 @@ The Bluetooth scan decodes manufacturer data, service UUIDs and Matter advertise
 
 The Wi-Fi scan lists nearby access points and flags the setup networks that many cheap cameras broadcast, such as `IPC-…`, `MV…` or `robot_…`.
 
+The results can be exported as a laid-out PDF report, a self-contained web page, a CSV table for a spreadsheet or a JSON file with the raw data. The PDF and the web page list each device with its verdict and findings, followed by the checklist and the steps to take if you find a device. An option masks the MAC addresses before you share the report.
+
 Every observation is matched against `src-tauri/data/signatures.json`, plus a few built-in checks for the network gateway, private MAC addresses, an answering RTSP port and connected or open Wi-Fi networks. By default a strong signal adds 60 points, a medium one 30 and a weak one 10, and a reassuring one removes 40. Some rules set their own weight, for example a phone or TV maker's MAC prefix removes 20 and an Apple proximity advertisement removes 30. The total is kept between 0 and 100. A device with 60 points or more is marked Suspicious when its probable kind is a camera or a tracker. Any other device with 25 points or more is marked To check. Each rule carries a bilingual explanation (French and English) that the app shows next to the verdict.
 
 AirSafe only detects devices that emit something on the network, over Bluetooth or as a Wi-Fi access point. A camera that records to an SD card without any network connection, or one that uses a mobile data link, will not show up. The scan complements a visual inspection of the rooms.
 
 ## Platforms
 
-The packages for each system are on the [releases page](https://github.com/YourHacktivist/AirSafe/releases/latest).
+The packages for each system are on the [releases page](https://github.com/SentryAgency/AirSafe/releases/latest).
 
 | System | Packages | Notes |
 | --- | --- | --- |
@@ -56,6 +58,8 @@ npm run tauri dev
 `npm run release` builds the Windows installer and the portable executable into `release/`. On Linux, `scripts/release.sh` builds the deb, rpm and AppImage into `release/`. On macOS it builds a dmg for the architecture of that Mac only. The universal dmg comes from CI, which passes `--target universal-apple-darwin`. The GitHub Actions workflow in `.github/workflows/build.yml` runs the checks, the Rust tests and the three builds.
 
 `npm run data` rebuilds `src-tauri/data/oui.bin` and `bt.bin` from the copies in `data/raw` (Wireshark's export of the IEEE OUI registries and the Bluetooth SIG lists). It needs Python 3 available as `python`. Run `npm run data -- --download` to fetch fresh copies of the registries first.
+
+`npm run pdf-fonts` converts the latin font subsets to the TTF files in `src/assets/pdf`, which the PDF report embeds.
 
 `npm run brand` writes the logo to `src/assets/logo.svg` and renders `docs/banner.html` to the two banner images with a headless Chrome or Edge. The app icons come from the logo with `npx tauri icon src/assets/logo.svg`.
 
