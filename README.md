@@ -8,13 +8,13 @@
 
 <p align="center"><strong>Stay safe in your Airbnb rental.</strong></p>
 
-<p align="center">A project of <a href="https://sentry-agency.com"><img src="docs/sentry-mask.png" height="20" alt="" align="absmiddle">&nbsp;Sentry</a></p>
+<p align="center">A project of <a href="https://undoxgroup.com/"><img src="docs/sentry-mask.png" height="20" alt="" align="absmiddle">&nbsp;Undox</a></p>
 
 AirSafe looks for hidden cameras and Bluetooth trackers when you arrive in a rental. It runs from a laptop, needs no administrator rights and does not depend on nmap. Each device found on the local network, over Bluetooth Low Energy or among nearby Wi-Fi networks gets a verdict, a probable kind and the findings that led to it.
 
 The project is aimed at people with no knowledge of cybersecurity and gives them a tool that is easy to pick up. The scan starts from a single button and needs no configuration. Each verdict comes with a plain-language explanation of what was found, and a checklist guides the visual inspection of the rental.
 
-AirSafe is a project of [Sentry](https://sentry-agency.com), a French agency that maps the digital footprint of individuals and companies and helps businesses integrate artificial intelligence. The app's design follows the Sentry website.
+AirSafe is a project of [Undox](https://undoxgroup.com), a French agency that maps the digital footprint of individuals and companies and helps businesses integrate artificial intelligence. The app's design follows the Undox website.
 
 ## How it works
 
@@ -32,7 +32,7 @@ AirSafe only detects devices that emit something on the network, over Bluetooth 
 
 ## Platforms
 
-The packages for each system are on the [releases page](https://github.com/SentryAgency/AirSafe/releases/latest).
+The packages for each system are on the [releases page](https://github.com/UndoxGroup/AirSafe/releases/latest).
 
 | System | Packages | Notes |
 | --- | --- | --- |
