@@ -55,7 +55,7 @@ npm ci
 npm run tauri dev
 ```
 
-`npm run release` builds the Windows installer and the portable executable into `release/`. On Linux, `scripts/release.sh` builds the deb, rpm and AppImage into `release/`. On macOS it builds a dmg for the architecture of that Mac only. The universal dmg comes from CI, which passes `--target universal-apple-darwin`. The GitHub Actions workflow in `.github/workflows/build.yml` runs the checks, the Rust tests and the three builds.
+`npm run release` builds the Windows installer and the portable executable into `release/`. On Linux, `scripts/release.sh` builds the deb, rpm and AppImage into `release/`. On macOS it builds a dmg for the architecture of that Mac only. The universal dmg comes from CI, which passes `--target universal-apple-darwin`. The GitHub Actions workflow in `.github/workflows/build.yml` runs the checks, the Rust tests and the Windows and Linux builds. It builds macOS only for a version tag or a manual run (Actions, build, Run workflow), because GitHub often has no macOS runner free. A commit that touches only `docs/` or Markdown files starts no build.
 
 `npm run data` rebuilds `src-tauri/data/oui.bin` and `bt.bin` from the copies in `data/raw` (Wireshark's export of the IEEE OUI registries and the Bluetooth SIG lists). It needs Python 3 available as `python`. Run `npm run data -- --download` to fetch fresh copies of the registries first.
 
