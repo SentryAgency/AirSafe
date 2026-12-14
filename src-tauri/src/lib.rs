@@ -101,10 +101,10 @@ fn open_web(url: String) -> Result<(), String> {
     tauri_plugin_opener::open_url(local_url(&url).ok_or("url")?, None::<&str>).map_err(|e| e.to_string())
 }
 
-/// Opens the Sentry website from the About page. The address is fixed, so this command cannot open anything else.
+/// Opens the Undox website from the About page. The address is fixed, so this command cannot open anything else.
 #[tauri::command]
-fn open_sentry() -> Result<(), String> {
-    tauri_plugin_opener::open_url("https://sentry-agency.com", None::<&str>).map_err(|e| e.to_string())
+fn open_undox() -> Result<(), String> {
+    tauri_plugin_opener::open_url("https://undoxgroup.com", None::<&str>).map_err(|e| e.to_string())
 }
 
 /// Opens an official page cited by the "found something" kit (platform help, law, police, data protection).
@@ -261,7 +261,7 @@ pub fn run() {
             locate,
             refresh_wifi,
             open_location_settings,
-            open_sentry,
+            open_undox,
             open_link,
             open_web,
             save_report,

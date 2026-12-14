@@ -8,7 +8,7 @@
 
 <p align="center"><strong>Stay safe in your Airbnb rental.</strong></p>
 
-<p align="center">A project of <a href="https://undoxgroup.com/"><img src="docs/sentry-mask.png" height="20" alt="" align="absmiddle">&nbsp;Undox</a></p>
+<p align="center">A project of <a href="https://undoxgroup.com/"><img src="docs/undox-mask.png" height="20" alt="" align="absmiddle">&nbsp;Undox</a></p>
 
 AirSafe looks for hidden cameras and Bluetooth trackers when you arrive in a rental. It runs from a laptop, needs no administrator rights and does not depend on nmap. Each device found on the local network, over Bluetooth Low Energy or among nearby Wi-Fi networks gets a verdict, a probable kind and the findings that led to it.
 

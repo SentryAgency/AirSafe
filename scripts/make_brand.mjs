@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const docs = join(root, 'docs')
 
-// The logo, in the Sentry inks: an encre shield with an inner vélin outline, a radar and a sanguine centre. Points were measured on the original
+// The logo, in the Undox inks: an encre shield with an inner vélin outline, a radar and a sanguine centre. Points were measured on the original
 // 1223 x 1286 artwork and made symmetric about x = 605 (left half listed, right half mirrored).
 const INK = '#211354', PAPER = '#f1ece4', ORANGE = '#e0654e', HATCH = '#4a2c8f'
 const AXIS = 605, CX = 605, CY = 586

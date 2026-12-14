@@ -4,7 +4,7 @@
   import { api } from '../lib/api'
   import { t } from '../lib/i18n'
   import { SLOGAN } from '../lib/brand'
-  import mask from '../assets/sentry-mask.png'
+  import mask from '../assets/undox-mask.png'
 </script>
 
 <div class="page">
@@ -28,13 +28,13 @@
 
       <p>{t('about.text')}</p>
 
-      <div class="sentry">
+      <div class="undox">
         <div class="sh">
           <img src={mask} alt="" width="21" height="32" />
-          <div><h2>Sentry</h2><p class="tag">{t('about.sentryTag')}</p></div>
+          <div><h2>Undox</h2><p class="tag">{t('about.undoxTag')}</p></div>
         </div>
-        <p class="muted">{t('about.sentry')}</p>
-        <button class="btn primary" onclick={() => api.openSentry()}>sentry-agency.com<Icon name="external" size={13} /></button>
+        <p class="muted">{t('about.undox')}</p>
+        <button class="btn primary" onclick={() => api.openUndox()}>undoxgroup.com<Icon name="external" size={13} /></button>
       </div>
 
       <dl class="kv">
@@ -51,8 +51,8 @@
   .id { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-top: 1px solid var(--border-strong); border-bottom: 1px solid var(--line); }
   .name { font-size: 18px; font-weight: 600; line-height: 1.2; }
   .slogan { margin: 2px 0 4px; font-size: 13px; color: var(--text2); }
-  .sentry { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-  .sentry .btn { margin-top: 4px; }
+  .undox { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .undox .btn { margin-top: 4px; }
   .sh { display: flex; align-items: center; gap: 12px; }
   .sh h2 { margin: 0; }
   .tag { margin: 1px 0 0; font-size: 13px; font-weight: 500; color: var(--accent); }

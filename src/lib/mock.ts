@@ -198,8 +198,8 @@ export const mock = {
       case 'open_location_settings':
         wifiState = 'ready'
         return true
-      case 'open_sentry':
-        window.open('https://sentry-agency.com', '_blank', 'noopener')
+      case 'open_undox':
+        window.open('https://undoxgroup.com', '_blank', 'noopener')
         return
       case 'open_web':
         window.open(String(args.url), '_blank', 'noopener')

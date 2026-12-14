@@ -20,9 +20,9 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "publisher": "Sentry",
-    "copyright": "Sentry, sentry-agency.com",
-    "homepage": "https://sentry-agency.com",
+    "publisher": "Undox",
+    "copyright": "Undox, undoxgroup.com",
+    "homepage": "https://undoxgroup.com",
     "category": "Utility",
     "shortDescription": "Stay safe in your Airbnb rental.",
     "longDescription": "AirSafe checks the local network, nearby Bluetooth devices and Wi-Fi access points to find hidden cameras and trackers in a rental.",

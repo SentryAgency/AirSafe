@@ -96,7 +96,7 @@ export interface ReportModel {
   legend: { label: string; levels: { level: Level; label: string }[] }
   checklist: { title: string; summary: string; groups: { label: string; items: { label: string; text: string; done: boolean }[] }[] }
   steps: { title: string; items: string[] }
-  labels: { devices: string; findings: string; score: string; done: string; todo: string; sentry: string; print: string; by: string; page: string; device: string; source: string; addr: string }
+  labels: { devices: string; findings: string; score: string; done: string; todo: string; undox: string; print: string; by: string; page: string; device: string; source: string; addr: string }
 }
 
 const mac = (d: Device, mask: boolean) => (d.mac ? (mask ? t('doc.masked') : d.mac) : '')
@@ -197,7 +197,7 @@ export function buildModel(r: ReportInput, now = new Date()): ReportModel {
       score: t('doc.score'),
       done: t('doc.yes'),
       todo: t('doc.no'),
-      sentry: t('doc.sentry'),
+      undox: t('doc.undox'),
       print: t('doc.printSave'),
       by: t('tb.by'),
       device: t('csv.device'),
@@ -367,7 +367,7 @@ ${m.hiddenKnown ? `<p class="hidden">${esc(m.hiddenKnown)}</p>` : ''}
 ${checklist}
 <h2>${esc(m.steps.title)}</h2>
 <ol class="steps">${m.steps.items.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
-<footer class="foot"><img src="${mask}" alt=""><span>${esc(m.labels.sentry)}, <a href="https://sentry-agency.com">sentry-agency.com</a></span><span class="v">AirSafe ${esc(m.version)}</span></footer>
+<footer class="foot"><img src="${mask}" alt=""><span>${esc(m.labels.undox)}, <a href="https://undoxgroup.com">undoxgroup.com</a></span><span class="v">AirSafe ${esc(m.version)}</span></footer>
 </div></body></html>`
 }
 

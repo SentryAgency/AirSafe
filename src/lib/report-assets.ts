@@ -1,6 +1,6 @@
 // Brand assets embedded in exported reports. They are fetched from the app bundle only when a report is built.
 import logoSvg from '../assets/logo.svg?raw'
-import maskUrl from '../assets/sentry-mask.png?url'
+import maskUrl from '../assets/undox-mask.png?url'
 import sans400 from '../assets/fonts/ibm-plex-sans-latin-400-normal.woff2?url'
 import sans500 from '../assets/fonts/ibm-plex-sans-latin-500-normal.woff2?url'
 import sans600 from '../assets/fonts/ibm-plex-sans-latin-600-normal.woff2?url'
@@ -30,7 +30,7 @@ export async function base64(url: string): Promise<string> {
   return btoa(bin)
 }
 
-/** The Sentry mask as a PNG data URL. */
+/** The Undox mask as a PNG data URL. */
 export async function maskDataUrl(): Promise<string> {
   return `data:image/png;base64,${await base64(maskUrl)}`
 }

@@ -120,7 +120,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > notes.md <<EOF
-          AirSafe is a project of [Sentry](https://sentry-agency.com), a French agency that maps the digital footprint of individuals and companies and helps businesses integrate artificial intelligence.
+          AirSafe is a project of [Undox](https://undoxgroup.com), a French agency that maps the digital footprint of individuals and companies and helps businesses integrate artificial intelligence.
 
           | System | File |
           | --- | --- |

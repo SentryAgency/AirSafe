@@ -7,7 +7,7 @@ import { it } from './locales/it'
 import { ru } from './locales/ru'
 import type { Lang, Txt } from './types'
 
-/** The six languages of the app and of sentry-agency.com, named in their own language for the picker. */
+/** The six languages of the app and of undoxgroup.com, named in their own language for the picker. */
 export const LANGS: { id: Lang; name: string; locale: string }[] = [
   { id: 'fr', name: 'Français', locale: 'fr-FR' },
   { id: 'en', name: 'English', locale: 'en-GB' },

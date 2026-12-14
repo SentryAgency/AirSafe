@@ -321,7 +321,7 @@ export async function buildPdf(r: ReportInput): Promise<Uint8Array> {
         {
           columns: [
             { image: mask, height: 13, width: 8.4, margin: [0, -1, 0, 0] },
-            { text: [{ text: `${S(m.labels.sentry)}, ` }, { text: 'sentry-agency.com', link: 'https://sentry-agency.com', color: INK.text }], fontSize: 7.8, color: INK.text3, width: '*', margin: [6, 1, 0, 0] },
+            { text: [{ text: `${S(m.labels.undox)}, ` }, { text: 'undoxgroup.com', link: 'https://undoxgroup.com', color: INK.text }], fontSize: 7.8, color: INK.text3, width: '*', margin: [6, 1, 0, 0] },
             { text: `AirSafe ${S(m.version)}`, font: 'Mono', fontSize: 7.4, color: INK.text3, width: 'auto', margin: [0, 1.4, 16, 0] },
             { text: S(m.labels.page.replace('{p}', String(page)).replace('{n}', String(pages))), font: 'Mono', fontSize: 7.4, color: INK.text3, width: 'auto', margin: [0, 1.4, 0, 0] },
           ],

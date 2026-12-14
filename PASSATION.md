@@ -4,7 +4,7 @@ Ce document permet de reprendre le travail en cours. Le code de la branche `main
 
 ## Demande en cours
 
-> Fais la signature, les caméras bon marché (on doit avoir une grande base de données pour bien tout détecter), le kit « J'ai trouvé quelque chose » conforme à la règlementation de Airbnb (et à adapter à celle du pays), et les six langages de Sentry. Puis commit et pousse. Mais avant fais des tests.
+> Fais la signature, les caméras bon marché (on doit avoir une grande base de données pour bien tout détecter), le kit « J'ai trouvé quelque chose » conforme à la règlementation de Airbnb (et à adapter à celle du pays), et les six langages d'Undox. Puis commit et pousse. Mais avant fais des tests.
 
 ## Règles de travail
 
@@ -35,13 +35,13 @@ Le style attendu est celui d'un expert qui rédige une note. Chaque phrase est c
 
 ## Travail déjà fait
 
-Le bouton Exporter ouvre un menu qui propose PDF, HTML, CSV et JSON. Le menu se trouve dans `src/components/ExportMenu.svelte`, la construction des rapports dans `src/lib/report.ts` et `src/lib/report-pdf.ts` (pdfmake). Le PDF passe par la commande Rust `save_report_bytes`, qui reçoit les octets bruts. La page À propos présente Sentry comme une agence de cartographie d'empreinte numérique. Les fichiers `package.json`, `tauri.conf.json` et `Cargo.toml` portent le numéro 2.1.0.
+Le bouton Exporter ouvre un menu qui propose PDF, HTML, CSV et JSON. Le menu se trouve dans `src/components/ExportMenu.svelte`, la construction des rapports dans `src/lib/report.ts` et `src/lib/report-pdf.ts` (pdfmake). Le PDF passe par la commande Rust `save_report_bytes`, qui reçoit les octets bruts. La page À propos présente Undox comme une agence de cartographie d'empreinte numérique. Les fichiers `package.json`, `tauri.conf.json` et `Cargo.toml` portent le numéro 2.1.0.
 
 La structure des six langues (fr, en, de, es, it, ru) est en place. Les dictionnaires se trouvent dans `src/lib/locales/`. Le fichier `fr.ts` sert de référence et `en.ts` est complet, tandis que `de.ts`, `es.ts`, `it.ts` et `ru.ts` sont vides, si bien qu'une clé absente s'affiche en anglais. Le Rust n'envoie plus de textes mais des clés (`Txt { k, p }`), et les textes des règles de détection sont les clés `r.<t>` et `l.<l>`. Le test `locale_has_every_key` vérifie que chaque clé envoyée par le Rust existe dans `fr.ts`. Les pluriels passent par `Intl.PluralRules`, avec deux formes (« one|many ») ou trois en russe (« one|few|many »). Le sélecteur de langue se trouve dans `src/components/LangMenu.svelte`, et la langue du système est détectée au premier lancement.
 
 L'interface charge les polices cyrilliques déclarées dans `src/assets/fonts.css`, et le rapport HTML les intègre quand il contient du cyrillique. Les polices du PDF réunissent les jeux latin et cyrillique. La commande `npm run pdf-fonts` les régénère ; elle demande Python avec fontTools, et la variable `PYTHON` permet de choisir l'interpréteur.
 
-L'installeur indique désormais Sentry comme éditeur, avec les champs `copyright` et `homepage`, et l'installeur NSIS existe dans les six langues.
+L'installeur indique désormais Undox comme éditeur, avec les champs `copyright` et `homepage`, et l'installeur NSIS existe dans les six langues.
 
 Le module `src-tauri/src/lan/vendor.rs` interroge déjà deux protocoles de caméras bon marché, PPPP/CS2 (UDP 32108) et Xiongmai DVRIP (UDP 34569), et il est couvert par des tests. Leurs réponses arrivent dans `DiscoveryInfo.vendor`. Une règle de détection peut utiliser la condition `"on": "proto"`, qui compare le texte `<proto> id=<préfixe> model=<modèle>`, mais aucune règle ne l'utilise encore.
 
@@ -65,4 +65,4 @@ La page du kit, nommée `found`, apparaît dans le menu Outils avec le libellé 
 
 ## Repères
 
-Le dépôt principal est `UndoxGroup/AirSafe`, que git connaît sous le nom de remote `undox`. Le remote `origin` pointe vers `SentryAgency/AirSafe`. La branche locale `ancien-main` conserve l'ancien historique. L'outil `gh` n'est pas installé, si bien que les opérations GitHub passent par `git` et par l'API publique. Les commandes courantes sont `npm run check`, `cargo test --lib`, `npm run release` et `npm run pdf-fonts`.
+Le dépôt est `UndoxGroup/AirSafe`, que git connaît sous le nom de remote `origin`. La branche locale `ancien-main` conserve l'ancien historique. L'outil `gh` n'est pas installé, si bien que les opérations GitHub passent par `git` et par l'API publique. Les commandes courantes sont `npm run check`, `cargo test --lib`, `npm run release` et `npm run pdf-fonts`.
