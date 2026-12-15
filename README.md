@@ -76,3 +76,4 @@ The interface uses IBM Plex Sans, IBM Plex Mono and Cormorant Garamond, all unde
 ## License
 
 AirSafe is released under the GNU General Public License v3.0 (see `LICENSE`).
+AirSafe is an independent project by Undox. It is not affiliated with, endorsed by, or sponsored by Airbnb. Airbnb is a trademark of its respective owner.
