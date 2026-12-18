@@ -16,13 +16,13 @@ use tokio_util::sync::CancellationToken;
 /// Ports checked on every host.
 pub const FAST_PORTS: &[u16] = &[
     21, 23, 80, 81, 443, 445, 554, 1935, 2020, 5000, 6668, 7001, 8000, 8008, 8009, 8080, 8081,
-    8443, 8554, 8899, 9000, 9100, 10554, 34567, 37777, 62078,
+    8443, 8554, 8899, 9000, 9100, 10554, 34567, 34599, 37777, 62078,
 ];
 
 /// Extra ports for the "deep" option.
 pub const DEEP_PORTS: &[u16] = &[
     22, 53, 139, 548, 631, 1900, 3000, 4443, 5001, 5555, 6036, 7000, 8001, 8060, 8090, 8181, 8888,
-    9443, 37778, 49152,
+    7447, 9443, 37778, 49152,
 ];
 
 const CONNECT_TIMEOUT: Duration = Duration::from_millis(800);

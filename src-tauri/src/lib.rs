@@ -299,6 +299,14 @@ mod tests {
     use super::{kit_links, local_url};
 
     #[test]
+    fn kit_links_are_an_allow_list() {
+        let links = kit_links();
+        assert!(links.len() > 20, "kit.json holds the official links");
+        assert!(links.iter().all(|u| u.starts_with("https://") && !u.contains(char::is_whitespace)));
+        assert!(!links.contains("https://example.com/"));
+    }
+
+    #[test]
     fn web_urls_stay_local() {
         assert_eq!(local_url("http://192.168.1.37/doc/page/login.asp").as_deref(), Some("http://192.168.1.37/"));
         assert_eq!(local_url("https://10.0.0.2:8443/").as_deref(), Some("https://10.0.0.2:8443/"));

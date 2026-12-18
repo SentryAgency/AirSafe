@@ -41,7 +41,14 @@ struct Probe {
 const PROBES: &[Probe] = &[
     Probe { proto: "pppp", dest: &[Dest::Broadcast(32108)], payload: pppp_search, parse: parse_pppp },
     Probe { proto: "dvrip", dest: &[Dest::Broadcast(34569)], payload: dvrip_search, parse: parse_dvrip },
+    Probe { proto: "dhip", dest: &[Dest::Group(DHIP_GROUP), Dest::Broadcast(37810)], payload: dhip_search, parse: parse_dhip },
+    Probe { proto: "sadp", dest: &[Dest::Group(SADP_GROUP)], payload: sadp_search, parse: parse_sadp },
+    Probe { proto: "kasa", dest: &[Dest::Broadcast(9999)], payload: kasa_search, parse: parse_kasa },
+    Probe { proto: "miio", dest: &[Dest::Broadcast(54321)], payload: miio_search, parse: parse_miio },
 ];
+
+const DHIP_GROUP: SocketAddrV4 = SocketAddrV4::new(Ipv4Addr::new(239, 255, 255, 251), 37810);
+const SADP_GROUP: SocketAddrV4 = SocketAddrV4::new(Ipv4Addr::new(239, 255, 255, 250), 37020);
 
 /// Sends every probe and returns what each IP of the subnet answered.
 pub(super) async fn run_vendor(
@@ -115,7 +122,8 @@ async fn run_probe(
             }
             r = sock.recv_from(&mut buf) => match classify(r, &buf, &mut packets, &mut errors) {
                 Recv::Packet(ip, data) if subnet.contains(ip) => {
-                    if let Some(info) = (probe.parse)(data) {
+                    if let Some(mut info) = (probe.parse)(data) {
+                        info.proto = probe.proto.to_owned();
                         let known = hosts.iter().any(|(i, v)| *i == ip && *v == info);
                         if !known && hosts.len() < MAX_HOSTS {
                             hosts.push((ip, info));
@@ -153,7 +161,7 @@ fn parse_pppp(data: &[u8]) -> Option<VendorInfo> {
         return None;
     }
     let prefix = ascii(&data[4..12]).filter(|p| p.len() <= 8 && p.bytes().all(|b| b.is_ascii_alphanumeric()))?;
-    Some(VendorInfo { proto: "pppp".into(), model: None, id: Some(prefix.to_ascii_uppercase()) })
+    Some(VendorInfo { id: Some(prefix.to_ascii_uppercase()), ..Default::default() })
 }
 
 /* ------------------------------------------------------------------ */
@@ -183,7 +191,110 @@ fn parse_dvrip(data: &[u8]) -> Option<VendorInfo> {
     let common = json.get("NetWork.NetCommon")?;
     let field = |k: &str| common.get(k).and_then(|v| v.as_str()).and_then(clean);
     let model = field("DeviceType").or_else(|| field("HostName"));
-    Some(VendorInfo { proto: "dvrip".into(), model, id: None })
+    Some(VendorInfo { model, ..Default::default() })
+}
+
+/* ------------------------------------------------------------------ */
+/* Dahua DHDiscover (Dahua, Amcrest, Imou, Lorex and other OEMs)       */
+/* ------------------------------------------------------------------ */
+
+/// `DHIP` header (32 bytes, JSON length twice) and a `DHDiscover.search` request; `"uni": 1` asks for unicast answers.
+fn dhip_search() -> Vec<u8> {
+    let body = br#"{"method":"DHDiscover.search","params":{"mac":"","uni":1}}"#;
+    let len = (body.len() as u32).to_le_bytes();
+    let mut p = vec![0x20, 0, 0, 0, b'D', b'H', b'I', b'P', 0, 0, 0, 0, 0, 0, 0, 0];
+    p.extend_from_slice(&len);
+    p.extend_from_slice(&[0; 4]);
+    p.extend_from_slice(&len);
+    p.extend_from_slice(&[0; 4]);
+    p.extend_from_slice(body);
+    p
+}
+
+/// Answer: the same header, then JSON whose `params.deviceInfo` gives the device class and type.
+fn parse_dhip(data: &[u8]) -> Option<VendorInfo> {
+    if data.len() < 33 || &data[4..8] != b"DHIP" {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&data[32..]);
+    let json: serde_json::Value = serde_json::from_str(text.trim_end_matches(['\0', '\n', ' '])).ok()?;
+    let info = json.get("params")?.get("deviceInfo")?;
+    let field = |k: &str| info.get(k).and_then(|v| v.as_str()).and_then(clean);
+    // Our own query, looped back by a switch, has no deviceInfo and stops above.
+    let model = field("DeviceClass").or_else(|| field("DeviceType"));
+    Some(VendorInfo { model, ..Default::default() })
+}
+
+/* ------------------------------------------------------------------ */
+/* Hikvision SADP (Hikvision, Ezviz, HiLook, Annke and other OEMs)     */
+/* ------------------------------------------------------------------ */
+
+fn sadp_search() -> Vec<u8> {
+    format!(
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?><Probe><Uuid>{}</Uuid><Types>inquiry</Types></Probe>",
+        super::discover::new_uuid().to_ascii_uppercase()
+    )
+    .into_bytes()
+}
+
+/// `<ProbeMatch>` answer; the model is `DeviceDescription`, else `DeviceType`.
+fn parse_sadp(data: &[u8]) -> Option<VendorInfo> {
+    let text = std::str::from_utf8(data).ok()?;
+    if !text.contains("<ProbeMatch") {
+        return None;
+    }
+    let tag = |t: &str| {
+        let start = text.find(&format!("<{t}>"))? + t.len() + 2;
+        let end = start + text[start..].find(&format!("</{t}>"))?;
+        clean(&text[start..end])
+    };
+    Some(VendorInfo { model: tag("DeviceDescription").or_else(|| tag("DeviceType")), ..Default::default() })
+}
+
+/* ------------------------------------------------------------------ */
+/* TP-Link Kasa (smart home protocol on UDP 9999, Kasa cameras KC/EC)  */
+/* ------------------------------------------------------------------ */
+
+/// Kasa "autokey" cipher: each byte is XORed with the previous cipher byte, starting from 171.
+fn kasa_crypt(data: &[u8], decrypt: bool) -> Vec<u8> {
+    let mut key = 171u8;
+    data.iter()
+        .map(|&b| {
+            let out = b ^ key;
+            key = if decrypt { b } else { out };
+            out
+        })
+        .collect()
+}
+
+fn kasa_search() -> Vec<u8> {
+    kasa_crypt(br#"{"system":{"get_sysinfo":{}}}"#, false)
+}
+
+fn parse_kasa(data: &[u8]) -> Option<VendorInfo> {
+    let json: serde_json::Value = serde_json::from_slice(&kasa_crypt(data, true)).ok()?;
+    let info = json.get("system")?.get("get_sysinfo")?;
+    // "KC105(US)" becomes "KC105"; a bare "(US)" gives no model.
+    let model = info.get("model").and_then(|v| v.as_str()).and_then(|m| clean(m.split('(').next().unwrap_or("")));
+    Some(VendorInfo { model, ..Default::default() })
+}
+
+/* ------------------------------------------------------------------ */
+/* Xiaomi miIO "hello" (Mi Home cameras, plugs and sensors)            */
+/* ------------------------------------------------------------------ */
+
+fn miio_search() -> Vec<u8> {
+    let mut p = vec![0xFF; 32];
+    p[..4].copy_from_slice(&[0x21, 0x31, 0x00, 0x20]);
+    p
+}
+
+/// 32-byte answer with the device ID and a time stamp. It carries no model: it only shows a Mi Home device.
+fn parse_miio(data: &[u8]) -> Option<VendorInfo> {
+    if data.len() < 32 || data[..4] != [0x21, 0x31, 0x00, 0x20] || data[4..8] == [0xFF; 4] {
+        return None;
+    }
+    Some(VendorInfo::default())
 }
 
 #[cfg(test)]
@@ -197,11 +308,46 @@ mod tests {
         p.extend_from_slice(&123_456u32.to_be_bytes());
         p.extend_from_slice(b"ABCDE\0\0\0");
         let info = parse_pppp(&p).unwrap();
-        assert_eq!((info.proto.as_str(), info.id.as_deref()), ("pppp", Some("VSTC")));
+        assert_eq!(info.id.as_deref(), Some("VSTC"));
         assert!(parse_pppp(&p[..20]).is_none());
         p[4] = 0x01;
         assert!(parse_pppp(&p).is_none(), "control bytes are rejected");
         assert!(parse_pppp(&pppp_search()).is_none(), "our own query is not an answer");
+    }
+
+    #[test]
+    fn dhip_answer() {
+        let q = dhip_search();
+        assert_eq!(u32::from_le_bytes([q[16], q[17], q[18], q[19]]) as usize, q.len() - 32);
+        assert!(parse_dhip(&q).is_none(), "our own query is not an answer");
+        let body = br#"{"method":"client.notifyDevInfo","params":{"deviceInfo":{"DeviceClass":"IPC","DeviceType":"IPC-HDW1230S"}}}"#;
+        let mut a = q[..32].to_vec();
+        a.extend_from_slice(body);
+        assert_eq!(parse_dhip(&a).unwrap().model.as_deref(), Some("IPC"));
+    }
+
+    #[test]
+    fn sadp_answer() {
+        assert!(parse_sadp(&sadp_search()).is_none());
+        let a = b"<?xml version=\"1.0\"?><ProbeMatch><Types>inquiry</Types><DeviceType>139</DeviceType><DeviceDescription>DS-2CD2143G0-I</DeviceDescription></ProbeMatch>";
+        assert_eq!(parse_sadp(a).unwrap().model.as_deref(), Some("DS-2CD2143G0-I"));
+    }
+
+    #[test]
+    fn kasa_round_trip() {
+        assert_eq!(kasa_search()[..4], [0xD0, 0xF2, 0x81, 0xF8], "published query constant");
+        let reply = kasa_crypt(br#"{"system":{"get_sysinfo":{"model":"KC105(US)","type":"IOT.IPCAMERA"}}}"#, false);
+        assert_eq!(parse_kasa(&reply).unwrap().model.as_deref(), Some("KC105"));
+        assert!(parse_kasa(b"garbage").is_none());
+    }
+
+    #[test]
+    fn miio_answer() {
+        assert!(parse_miio(&miio_search()).is_none(), "our own hello is not an answer");
+        let mut a = miio_search();
+        a[4..].fill(0);
+        a[8..12].copy_from_slice(&[1, 2, 3, 4]);
+        assert!(parse_miio(&a).is_some());
     }
 
     #[test]
@@ -213,7 +359,7 @@ mod tests {
         p.extend_from_slice(body);
         p.push(0);
         let info = parse_dvrip(&p).unwrap();
-        assert_eq!((info.proto.as_str(), info.model.as_deref()), ("dvrip", Some("NVR")));
+        assert_eq!(info.model.as_deref(), Some("NVR"));
         assert!(parse_dvrip(&dvrip_search()).is_none());
         assert!(parse_dvrip(&p[..30]).is_none(), "a cut body is not valid JSON");
     }

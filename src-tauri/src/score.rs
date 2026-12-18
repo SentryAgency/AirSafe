@@ -894,6 +894,14 @@ mod tests {
         assert_eq!(d.kind, Kind::Printer);
         let d = wifi(&ap("", "WPA2", false));
         assert_eq!(d.verdict, Verdict::Unknown);
+        // Cheap camera setup networks.
+        for ssid in ["MINI-CAM_4F2A", "LookCam_88A1", "WIFICAM-1A2B", "HDIPCAM"] {
+            assert_eq!(wifi(&ap(ssid, "Open", false)).kind, Kind::Camera, "{ssid}");
+        }
+        // Ordinary networks near a rental that share a prefix with camera names.
+        for ssid in ["Mini-Camping Les Pins", "WiFi Camping", "SmartCampus", "iCampus-Guest", "Villa La Vigie", "Swann-Family", "HD Camping"] {
+            assert_ne!(wifi(&ap(ssid, "WPA2", false)).verdict, Verdict::Suspect, "{ssid}");
+        }
     }
 
     #[test]

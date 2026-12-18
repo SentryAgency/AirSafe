@@ -57,8 +57,8 @@
       <ol class="muted">
         <li>{t('found.1')}</li>
         <li>{t('found.2')}</li>
-        <li>{t('found.3')}</li>
       </ol>
+      <button class="btn" onclick={() => (app.page = 'found')}>{t('kit.open')}</button>
     </div>
   </aside>
 </main>

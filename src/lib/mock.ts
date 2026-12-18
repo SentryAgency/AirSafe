@@ -201,6 +201,9 @@ export const mock = {
       case 'open_undox':
         window.open('https://undoxgroup.com', '_blank', 'noopener')
         return
+      case 'open_link':
+        window.open(String(args.url), '_blank', 'noopener')
+        return
       case 'open_web':
         window.open(String(args.url), '_blank', 'noopener')
         return

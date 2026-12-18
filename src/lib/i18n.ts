@@ -44,6 +44,9 @@ export function t(key: Key, params?: Record<string, string | number>, lang: Lang
   return s
 }
 
+/** True when the dictionaries hold `key` (keys built at run time, such as kit.law.<CC>). */
+export const hasKey = (key: string): key is Key => key in fr
+
 /** A text sent by the Rust side: a dictionary key and its parameters. */
 export function tx(v: Txt | null | undefined, lang: Lang = prefs.lang): string {
   return v ? t(v.k as Key, v.p, lang) : ''

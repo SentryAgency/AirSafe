@@ -22,6 +22,10 @@ jobs:
         # So macOS is built only for a version tag, whose release needs the dmg, and for a manual run.
         os: ${{ fromJSON((startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && '["windows-latest", "ubuntu-22.04", "macos-latest"]' || '["windows-latest", "ubuntu-22.04"]') }}
     runs-on: ${{ matrix.os }}
+    env:
+      # Signing is attempted for version tags and manual runs only. Each platform still skips it
+      # when its secrets are missing (forks, pull requests, a fresh clone).
+      SIGN: ${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -48,7 +52,95 @@ jobs:
       - run: npm run check
       - name: Unit tests
         run: cargo test --lib --manifest-path src-tauri/Cargo.toml
-      - run: npx tauri build ${{ runner.os == 'macOS' && '--target universal-apple-darwin' || '' }}
+      # Compiles with no signing secret in the environment, so npm scripts and Vite never see them.
+      - name: Compile
+        run: npx tauri build ${{ runner.os == 'macOS' && '--target universal-apple-darwin' || '' }} --no-bundle
+
+      - name: Prepare Windows signing
+        id: winsign
+        if: runner.os == 'Windows' && env.SIGN == 'true'
+        shell: pwsh
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          SIGNING_ENDPOINT: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
+          SIGNING_ACCOUNT: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
+          SIGNING_PROFILE: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
+        run: |
+          if (-not ($env:AZURE_TENANT_ID -and $env:AZURE_CLIENT_ID -and $env:AZURE_CLIENT_SECRET -and $env:SIGNING_ENDPOINT -and $env:SIGNING_ACCOUNT -and $env:SIGNING_PROFILE)) {
+            Write-Output '::notice::Windows signing is not configured, the Windows files stay unsigned.'
+            exit 0
+          }
+          $dir = Join-Path $env:RUNNER_TEMP 'artifact-signing'
+          nuget install Microsoft.ArtifactSigning.Client -Version 1.0.151 -ExcludeVersion -OutputDirectory $dir -NonInteractive
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $dlib = Join-Path $dir 'Microsoft.ArtifactSigning.Client\bin\x64\Azure.CodeSigning.Dlib.dll'
+          if (-not (Test-Path $dlib)) { throw "Azure.CodeSigning.Dlib.dll not found in $dir" }
+          $signtool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.0.*\x64\signtool.exe' |
+            Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $signtool) { throw 'signtool.exe not found' }
+          $metadata = Join-Path $dir 'metadata.json'
+          [ordered]@{
+            Endpoint               = $env:SIGNING_ENDPOINT
+            CodeSigningAccountName = $env:SIGNING_ACCOUNT
+            CertificateProfileName = $env:SIGNING_PROFILE
+            CorrelationId          = "$env:GITHUB_REPOSITORY $env:GITHUB_REF_NAME $env:GITHUB_RUN_ID"
+            ExcludeCredentials     = @('ManagedIdentityCredential','WorkloadIdentityCredential','SharedTokenCacheCredential',
+              'VisualStudioCredential','VisualStudioCodeCredential','AzureCliCredential','AzurePowerShellCredential',
+              'AzureDeveloperCliCredential','InteractiveBrowserCredential')
+          } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM $metadata
+          $signArgs = @('sign','/v','/fd','SHA256','/tr','http://timestamp.acs.microsoft.com','/td','SHA256',
+            '/d','AirSafe','/du','https://github.com/UndoxGroup/AirSafe','/dlib',$dlib,'/dmdf',$metadata,'%1')
+          @{ bundle = @{ windows = @{ signCommand = @{ cmd = $signtool; args = $signArgs } } } } |
+            ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8NoBOM (Join-Path $env:RUNNER_TEMP 'sign-windows.json')
+          'enabled=true' >> $env:GITHUB_OUTPUT
+
+      # Tauri treats an empty variable as set (std::env::var_os), so the variables whose secret is
+      # missing are removed before it runs. Otherwise macOS would try to import an empty certificate.
+      - name: Package
+        shell: bash
+        env:
+          WIN_SIGN: ${{ steps.winsign.outputs.enabled }}
+          AZURE_TENANT_ID: ${{ steps.winsign.outputs.enabled == 'true' && secrets.AZURE_TENANT_ID || '' }}
+          AZURE_CLIENT_ID: ${{ steps.winsign.outputs.enabled == 'true' && secrets.AZURE_CLIENT_ID || '' }}
+          AZURE_CLIENT_SECRET: ${{ steps.winsign.outputs.enabled == 'true' && secrets.AZURE_CLIENT_SECRET || '' }}
+          APPLE_CERTIFICATE: ${{ runner.os == 'macOS' && env.SIGN == 'true' && secrets.APPLE_CERTIFICATE || '' }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ runner.os == 'macOS' && env.SIGN == 'true' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
+          APPLE_SIGNING_IDENTITY: ${{ runner.os == 'macOS' && env.SIGN == 'true' && secrets.APPLE_SIGNING_IDENTITY || '' }}
+          APPLE_API_KEY: ${{ runner.os == 'macOS' && env.SIGN == 'true' && secrets.APPLE_API_KEY || '' }}
+          APPLE_API_ISSUER: ${{ runner.os == 'macOS' && env.SIGN == 'true' && secrets.APPLE_API_ISSUER || '' }}
+          APPLE_API_KEY_P8: ${{ runner.os == 'macOS' && env.SIGN == 'true' && secrets.APPLE_API_KEY_P8 || '' }}
+        run: |
+          set -euo pipefail
+          for v in AZURE_TENANT_ID AZURE_CLIENT_ID AZURE_CLIENT_SECRET APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD \
+                   APPLE_SIGNING_IDENTITY APPLE_API_KEY APPLE_API_ISSUER APPLE_API_KEY_P8; do
+            [ -n "${!v:-}" ] || unset "$v"
+          done
+          cfg=()
+          if [ "${WIN_SIGN:-}" = true ]; then cfg=(--config "$RUNNER_TEMP/sign-windows.json"); fi
+          if [ "$RUNNER_OS" = macOS ]; then
+            if [ -n "${APPLE_CERTIFICATE:-}" ] && [ -n "${APPLE_CERTIFICATE_PASSWORD:-}" ] && [ -n "${APPLE_SIGNING_IDENTITY:-}" ] \
+               && [ -n "${APPLE_API_KEY:-}" ] && [ -n "${APPLE_API_ISSUER:-}" ] && [ -n "${APPLE_API_KEY_P8:-}" ]; then
+              export APPLE_API_KEY_PATH="$RUNNER_TEMP/AuthKey_$APPLE_API_KEY.p8"
+              (umask 077; printf '%s\n' "$APPLE_API_KEY_P8" > "$APPLE_API_KEY_PATH")
+              unset APPLE_API_KEY_P8
+            else
+              echo '::notice::Apple signing is not configured, the app keeps its ad-hoc signature.'
+              unset APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_API_KEY APPLE_API_ISSUER APPLE_API_KEY_P8
+            fi
+          fi
+          npx tauri bundle ${{ runner.os == 'macOS' && '--target universal-apple-darwin' || '' }} ${cfg[@]+"${cfg[@]}"}
+          if [ -n "${APPLE_API_KEY_PATH:-}" ]; then
+            # Tauri notarizes and staples the .app and signs the dmg. This also notarizes and staples the dmg.
+            b=src-tauri/target/universal-apple-darwin/release/bundle
+            dmg=$(ls "$b"/dmg/*.dmg)
+            xcrun notarytool submit "$dmg" --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER" --wait
+            xcrun stapler staple "$dmg"
+            xcrun stapler validate "$dmg"
+            spctl -a -vv "$b/macos/AirSafe.app"
+            rm -f "$APPLE_API_KEY_PATH"
+          fi
 
       # Gives the packages the names used by scripts/release.ps1 and scripts/release.sh.
       # The Windows portable build is the plain executable: a file name containing "Portable"
@@ -82,6 +174,27 @@ jobs:
           esac
           ls -l out
 
+      - name: Sign the portable executable
+        if: steps.winsign.outputs.enabled == 'true'
+        shell: pwsh
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+        run: |
+          # Tauri restores the unsigned binary after bundling, so the portable copy is signed here.
+          $c = (Get-Content -Raw (Join-Path $env:RUNNER_TEMP 'sign-windows.json') | ConvertFrom-Json).bundle.windows.signCommand
+          foreach ($f in Get-ChildItem out -Filter '*-Portable.exe') {
+            $a = @($c.args | ForEach-Object { if ($_ -eq '%1') { $f.FullName } else { $_ } })
+            & $c.cmd @a
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          foreach ($f in Get-ChildItem out -Filter '*.exe') {
+            $s = Get-AuthenticodeSignature $f.FullName
+            if ($s.Status -ne 'Valid') { throw "$($f.Name): signature status $($s.Status)" }
+            Write-Output "$($f.Name): $($s.SignerCertificate.Subject)"
+          }
+
       - uses: actions/upload-artifact@v4
         with:
           name: airsafe-${{ runner.os }}
@@ -94,6 +207,12 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
+    env:
+      # Same conditions as the build steps, so the notes never claim a signature that was skipped.
+      SIGNED_WIN: ${{ secrets.AZURE_TENANT_ID != '' && secrets.AZURE_CLIENT_ID != '' && secrets.AZURE_CLIENT_SECRET != '' && vars.ARTIFACT_SIGNING_ENDPOINT != '' && vars.ARTIFACT_SIGNING_ACCOUNT != '' && vars.ARTIFACT_SIGNING_PROFILE != '' }}
+      SIGNED_MAC: ${{ secrets.APPLE_CERTIFICATE != '' && secrets.APPLE_CERTIFICATE_PASSWORD != '' && secrets.APPLE_SIGNING_IDENTITY != '' && secrets.APPLE_API_KEY != '' && secrets.APPLE_API_ISSUER != '' && secrets.APPLE_API_KEY_P8 != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -115,10 +234,35 @@ jobs:
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
+      # Optional minisign signature of the checksums (secret MINISIGN_SECRET_KEY, a passwordless Ed25519 key).
+      - name: Sign the checksums
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+        run: |
+          if [ -z "$MINISIGN_SECRET_KEY" ]; then echo '::notice::No minisign key, SHA256SUMS.txt stays unsigned.'; exit 0; fi
+          sudo apt-get update && sudo apt-get install -y minisign
+          k="$RUNNER_TEMP/m.key"; (umask 077; printf '%s\n' "$MINISIGN_SECRET_KEY" > "$k")
+          minisign -S -s "$k" -m out/SHA256SUMS.txt -t "AirSafe $VERSION"; rm -f "$k"
+
+      # Provenance of every file, verifiable with: gh attestation verify <file> -R UndoxGroup/AirSafe
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: 'out/*'
+
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ "$SIGNED_WIN" = true ]; then
+            win="The Windows files are signed by Undox."
+          else
+            win="The Windows files are not signed yet. SmartScreen may ask for confirmation: choose More info, then Run anyway."
+          fi
+          if [ "$SIGNED_MAC" = true ]; then
+            mac="The macOS app is signed and notarized by Apple."
+          else
+            mac="The macOS app is not notarized yet. The first launch is blocked: try to open the app once, then click Open Anyway in System Settings, Privacy & Security."
+          fi
           cat > notes.md <<EOF
           AirSafe is a project of [Undox](https://undoxgroup.com), a French agency that maps the digital footprint of individuals and companies and helps businesses integrate artificial intelligence.
 
@@ -130,9 +274,9 @@ jobs:
           | Other Linux | \`AirSafe-$VERSION-Portable-x86_64.AppImage\`, to make executable and run. |
           | macOS 11 and later | \`AirSafe-$VERSION-macOS-universal.dmg\`, for Apple silicon and Intel Macs. |
 
-          The files are not signed by Microsoft or Apple. On Windows, SmartScreen may ask for confirmation: choose More info, then Run anyway. On macOS, the first launch is blocked: try to open the app once, then click Open Anyway in System Settings, Privacy & Security (System Preferences, Security & Privacy on macOS 11 and 12). The macOS build has not been tested on hardware yet.
+          $win $mac
 
-          \`SHA256SUMS.txt\` lists the checksum of each file.
+          \`SHA256SUMS.txt\` lists the checksum of each file. Each file also has a GitHub build attestation, checked with \`gh attestation verify <file> -R UndoxGroup/AirSafe\`.
           EOF
           # A re-run after a partial upload replaces the files of the existing release instead of failing.
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then

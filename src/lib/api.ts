@@ -39,6 +39,7 @@ export const api = {
   refreshWifi: () => call<void>('refresh_wifi'),
   openLocationSettings: () => call<boolean>('open_location_settings'),
   openWeb: (url: string) => call<void>('open_web', { url }),
+  openLink: (url: string) => call<void>('open_link', { url }),
   openUndox: () => call<void>('open_undox'),
   saveReport: (name: string, content: string) => call<string>('save_report', { name, content }),
   saveReportBytes: async (name: string, bytes: Uint8Array) => (await be()).invokeRaw<string>('save_report_bytes', bytes, { 'x-report-name': name }),

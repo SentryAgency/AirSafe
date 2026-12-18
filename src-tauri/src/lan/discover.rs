@@ -236,7 +236,7 @@ fn random_u64() -> u64 {
 }
 
 /// Random (version 4) UUID, lowercase hyphenated.
-fn new_uuid() -> String {
+pub(super) fn new_uuid() -> String {
     let mut bytes = [0u8; 16];
     bytes[..8].copy_from_slice(&random_u64().to_le_bytes());
     bytes[8..].copy_from_slice(&random_u64().to_le_bytes());

@@ -2,7 +2,8 @@
 // a CSV table of the devices and a JSON file with the raw data.
 import { CHECKLIST } from './checklist'
 import { describe, kindLabel, RANK, title } from './display'
-import { duration, locale, t, tx, type Key } from './i18n'
+import { duration, hasKey, locale, t, tx, type Key } from './i18n'
+import { currentCountry, GENERIC } from './kit'
 import { prefs } from './prefs.svelte'
 import { inlineFontFaces, logoSvg, maskDataUrl } from './report-assets'
 import type { Context, Device, Lang, Level, Verdict } from './types'
@@ -25,7 +26,8 @@ export interface ReportInput {
 const pad = (n: number) => String(n).padStart(2, '0')
 
 export function fileName(ext: ReportFormat, d = new Date()): string {
-  const word = t('doc.fileWord')
+  // The name travels in an HTTP header and the backend keeps only ASCII letters, digits, '-', '_' and '.'.
+  const word = t('doc.fileWord').normalize('NFD').replace(/[^A-Za-z0-9-]/g, '').toLowerCase() || 'report'
   return `airsafe-${word}-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.${ext}`
 }
 
@@ -129,6 +131,14 @@ function deviceView(d: Device, mask: boolean): DeviceView {
   }
 }
 
+/** Last step of the reports: what the law of the chosen country says, then how to file a complaint. */
+function lawStep(): string {
+  const cc = currentCountry()
+  const pick = (kind: string) => [`kit.${kind}.${cc}`, `kit.${kind}.${GENERIC}`].find(hasKey)
+  const parts = [pick('law'), pick('file')].filter((k): k is Key => !!k).map((k) => t(k))
+  return parts.length ? parts.join(' ') : t('found.3')
+}
+
 export function buildModel(r: ReportInput, now = new Date()): ReportModel {
   const lang = prefs.lang
   const loc = locale(lang)
@@ -190,7 +200,7 @@ export function buildModel(r: ReportInput, now = new Date()): ReportModel {
     hiddenKnown: hidden ? t('doc.hiddenKnown', { n: hidden }) : '',
     legend: { label: t('doc.legend'), levels: (['strong', 'medium', 'weak', 'reassuring'] as Level[]).map((l) => ({ level: l, label: t(LEVEL_KEY[l]) })) },
     checklist: { title: t('doc.checklist'), summary: t('doc.checked', { n: done, t: r.checks.length }), groups: ckGroups },
-    steps: { title: t('found.title'), items: [t('found.1'), t('doc.step2'), t('found.3')] },
+    steps: { title: t('found.title'), items: [t('found.1'), t('doc.step2'), lawStep()] },
     labels: {
       devices: t('doc.devices'),
       findings: t('det.evidence'),

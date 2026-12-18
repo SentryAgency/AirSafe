@@ -1,1 +1,948 @@
-{}
+{
+ "_about": "Facts of the \"I found something\" kit: booking platforms and, per country, emergency numbers, legal references and official links. Texts are the keys kit.pf.<id>.<n>, kit.refund.<id>, kit.law.<CC> and kit.file.<CC> in src/lib/locales. The Rust command open_link opens only the https addresses written here.",
+ "platforms": [
+  {
+   "id": "airbnb",
+   "name": "Airbnb",
+   "links": [
+    {
+     "kind": "policy",
+     "name": "Airbnb Help Center, security cameras and recording devices",
+     "url": "https://www.airbnb.com/help/article/3061"
+    },
+    {
+     "kind": "policy",
+     "name": "Airbnb newsroom, update on the security camera policy",
+     "url": "https://news.airbnb.com/an-update-on-our-policy-on-security-cameras"
+    },
+    {
+     "kind": "help",
+     "name": "Airbnb Help Center, ask for help during a reservation",
+     "url": "https://www.airbnb.com/help/article/248"
+    },
+    {
+     "kind": "refund",
+     "name": "Airbnb Help Center, rebooking and refund policy for homes",
+     "url": "https://www.airbnb.com/help/article/2868"
+    },
+    {
+     "kind": "contact",
+     "name": "Airbnb AirCover for guests",
+     "url": "https://www.airbnb.com/aircover"
+    }
+   ]
+  },
+  {
+   "id": "booking",
+   "name": "Booking.com",
+   "links": [
+    {
+     "kind": "policy",
+     "name": "Booking.com partner policy, surveillance devices",
+     "url": "https://partner.booking.com/en-gb/help/legal-security/security/requirements-and-regulations-around-surveillance-devices"
+    },
+    {
+     "kind": "policy",
+     "name": "Booking.com trust and safety guidelines",
+     "url": "https://www.booking.com/trust-and-safety/guidelines.html"
+    },
+    {
+     "kind": "help",
+     "name": "Booking.com Help Center",
+     "url": "https://www.booking.com/help.html"
+    }
+   ]
+  },
+  {
+   "id": "vrbo",
+   "name": "Vrbo",
+   "links": [
+    {
+     "kind": "policy",
+     "name": "Vrbo use of surveillance policy",
+     "url": "https://www.vrbo.com/tlp/trust-and-safety/use-of-surveillance-policy"
+    },
+    {
+     "kind": "help",
+     "name": "Vrbo Help Center, policy on surveillance devices",
+     "url": "https://help.vrbo.com/articles/What-is-HomeAway-s-policy-on-surveillance-devices-at-a-property"
+    },
+    {
+     "kind": "contact",
+     "name": "Vrbo trust and safety",
+     "url": "https://www.vrbo.com/tlp/trust-and-safety"
+    }
+   ]
+  }
+ ],
+ "countries": [
+  {
+   "id": "AE",
+   "emergency": "999",
+   "police": "901",
+   "refs": [
+    "Federal Decree-Law 34/2021, art. 44"
+   ],
+   "links": [
+    {
+     "kind": "police",
+     "name": "Dubai Police",
+     "url": "https://www.dubaipolice.gov.ae"
+    }
+   ]
+  },
+  {
+   "id": "AR",
+   "emergency": "911",
+   "police": "101",
+   "refs": [
+    "Código Penal"
+   ],
+   "links": [
+    {
+     "kind": "dpa",
+     "name": "Agencia de Acceso a la Información Pública",
+     "url": "https://www.argentina.gob.ar/aaip"
+    }
+   ]
+  },
+  {
+   "id": "AT",
+   "emergency": "112",
+   "police": "133",
+   "refs": [
+    "StGB § 120a"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "RIS, Strafgesetzbuch",
+     "url": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10002296"
+    },
+    {
+     "kind": "dpa",
+     "name": "Datenschutzbehörde",
+     "url": "https://www.dsb.gv.at"
+    }
+   ]
+  },
+  {
+   "id": "AU",
+   "emergency": "000",
+   "police": "131 444",
+   "refs": [
+    "Crimes Act 1900 (NSW), s. 91K"
+   ],
+   "links": [
+    {
+     "kind": "police",
+     "name": "NSW Police",
+     "url": "https://www.police.nsw.gov.au"
+    },
+    {
+     "kind": "report",
+     "name": "eSafety Commissioner",
+     "url": "https://www.esafety.gov.au"
+    },
+    {
+     "kind": "dpa",
+     "name": "OAIC",
+     "url": "https://www.oaic.gov.au"
+    }
+   ]
+  },
+  {
+   "id": "BE",
+   "emergency": "112",
+   "police": "101",
+   "refs": [
+    "Code pénal, art. 371/1",
+    "Code pénal, art. 314bis"
+   ],
+   "links": [
+    {
+     "kind": "report",
+     "name": "Police on web",
+     "url": "https://www.police-on-web.be"
+    },
+    {
+     "kind": "dpa",
+     "name": "Autorité de protection des données",
+     "url": "https://www.autoriteprotectiondonnees.be"
+    }
+   ]
+  },
+  {
+   "id": "BR",
+   "emergency": "190",
+   "refs": [
+    "Código Penal, art. 216-B"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "Lei 13.772/2018",
+     "url": "https://planalto.gov.br/ccivil_03/_Ato2015-2018/2018/Lei/L13772.htm"
+    },
+    {
+     "kind": "dpa",
+     "name": "ANPD",
+     "url": "https://www.gov.br/anpd"
+    }
+   ]
+  },
+  {
+   "id": "CA",
+   "emergency": "911",
+   "refs": [
+    "Criminal Code, s. 162"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "Criminal Code, s. 162",
+     "url": "https://laws-lois.justice.gc.ca/eng/acts/C-46/section-162.html"
+    },
+    {
+     "kind": "dpa",
+     "name": "Privacy Commissioner of Canada",
+     "url": "https://www.priv.gc.ca"
+    }
+   ]
+  },
+  {
+   "id": "CH",
+   "emergency": "112",
+   "police": "117",
+   "refs": [
+    "Code pénal suisse, art. 179quater"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "Fedlex, Code pénal",
+     "url": "https://www.fedlex.admin.ch/eli/cc/54/757_781_799/fr"
+    },
+    {
+     "kind": "report",
+     "name": "Suisse ePolice",
+     "url": "https://www.suisse-epolice.ch"
+    },
+    {
+     "kind": "dpa",
+     "name": "PFPDT",
+     "url": "https://www.edoeb.admin.ch"
+    }
+   ]
+  },
+  {
+   "id": "CN",
+   "emergency": "110",
+   "refs": [
+    "Public Security Administration Punishments Law, art. 50",
+    "Criminal Law, art. 284"
+   ],
+   "links": [
+    {
+     "kind": "police",
+     "name": "Ministry of Public Security",
+     "url": "https://www.mps.gov.cn"
+    },
+    {
+     "kind": "dpa",
+     "name": "Cyberspace Administration of China",
+     "url": "https://www.cac.gov.cn"
+    }
+   ]
+  },
+  {
+   "id": "CZ",
+   "emergency": "112",
+   "police": "158",
+   "refs": [
+    "Trestní zákoník, § 180"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "Zákony pro lidi",
+     "url": "https://www.zakonyprolidi.cz/cs/2009-40"
+    },
+    {
+     "kind": "police",
+     "name": "Policie ČR",
+     "url": "https://www.policie.cz"
+    },
+    {
+     "kind": "dpa",
+     "name": "ÚOOÚ",
+     "url": "https://uoou.gov.cz"
+    }
+   ]
+  },
+  {
+   "id": "DE",
+   "emergency": "112",
+   "police": "110",
+   "refs": [
+    "StGB § 201a",
+    "StGB § 201"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "§ 201a StGB",
+     "url": "https://www.gesetze-im-internet.de/stgb/__201a.html"
+    },
+    {
+     "kind": "report",
+     "name": "Onlinewache der Polizei",
+     "url": "https://www.onlinewache.polizei.de"
+    },
+    {
+     "kind": "dpa",
+     "name": "BfDI",
+     "url": "https://www.bfdi.bund.de"
+    }
+   ]
+  },
+  {
+   "id": "DK",
+   "emergency": "112",
+   "police": "114",
+   "refs": [
+    "Straffeloven § 264 a"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "Retsinformation",
+     "url": "https://www.retsinformation.dk"
+    },
+    {
+     "kind": "report",
+     "name": "Politi.dk",
+     "url": "https://politi.dk"
+    },
+    {
+     "kind": "dpa",
+     "name": "Datatilsynet",
+     "url": "https://www.datatilsynet.dk"
+    }
+   ]
+  },
+  {
+   "id": "EG",
+   "emergency": "122",
+   "police": "126",
+   "refs": [
+    "Penal Code, art. 309 bis"
+   ],
+   "links": []
+  },
+  {
+   "id": "ES",
+   "emergency": "112",
+   "police": "091",
+   "refs": [
+    "Código Penal, art. 197",
+    "Código Penal, art. 197.7"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "BOE, Código Penal",
+     "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1995-25444"
+    },
+    {
+     "kind": "report",
+     "name": "Denuncias Policía Nacional",
+     "url": "https://denuncias.policia.es"
+    },
+    {
+     "kind": "dpa",
+     "name": "AEPD",
+     "url": "https://www.aepd.es"
+    }
+   ]
+  },
+  {
+   "id": "FI",
+   "emergency": "112",
+   "refs": [
+    "Rikoslaki 24 luku 6 §"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "Finlex",
+     "url": "https://www.finlex.fi/fi/laki/ajantasa/1889/18890039001"
+    },
+    {
+     "kind": "report",
+     "name": "Poliisi",
+     "url": "https://poliisi.fi"
+    },
+    {
+     "kind": "dpa",
+     "name": "Tietosuojavaltuutettu",
+     "url": "https://tietosuoja.fi"
+    }
+   ]
+  },
+  {
+   "id": "FR",
+   "emergency": "112",
+   "police": "17",
+   "refs": [
+    "Code pénal, art. 226-1",
+    "Code pénal, art. 226-2"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "Légifrance, Code pénal",
+     "url": "https://www.legifrance.gouv.fr"
+    },
+    {
+     "kind": "report",
+     "name": "Pré-plainte en ligne",
+     "url": "https://www.pre-plainte-en-ligne.gouv.fr"
+    },
+    {
+     "kind": "dpa",
+     "name": "CNIL",
+     "url": "https://www.cnil.fr"
+    }
+   ]
+  },
+  {
+   "id": "GB",
+   "emergency": "999 or 112",
+   "police": "101",
+   "refs": [
+    "Sexual Offences Act 2003, s. 67",
+    "Sexual Offences Act 2003, s. 67A"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "legislation.gov.uk, s. 67",
+     "url": "https://www.legislation.gov.uk/ukpga/2003/42/section/67"
+    },
+    {
+     "kind": "report",
+     "name": "police.uk",
+     "url": "https://www.police.uk"
+    },
+    {
+     "kind": "dpa",
+     "name": "ICO",
+     "url": "https://ico.org.uk"
+    }
+   ]
+  },
+  {
+   "id": "GR",
+   "emergency": "112",
+   "police": "100",
+   "refs": [
+    "Ποινικός Κώδικας, άρθρο 370Α"
+   ],
+   "links": [
+    {
+     "kind": "report",
+     "name": "Cyber Crime Unit",
+     "url": "https://www.cyberalert.gr"
+    },
+    {
+     "kind": "dpa",
+     "name": "Hellenic Data Protection Authority",
+     "url": "https://www.dpa.gr"
+    }
+   ]
+  },
+  {
+   "id": "HR",
+   "emergency": "112",
+   "police": "192",
+   "refs": [
+    "Kazneni zakon, čl. 144"
+   ],
+   "links": [
+    {
+     "kind": "police",
+     "name": "Ministarstvo unutarnjih poslova",
+     "url": "https://mup.gov.hr"
+    },
+    {
+     "kind": "dpa",
+     "name": "AZOP",
+     "url": "https://azop.hr"
+    }
+   ]
+  },
+  {
+   "id": "HU",
+   "emergency": "112",
+   "police": "107",
+   "refs": [
+    "Btk. § 223"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "Njt, Btk.",
+     "url": "https://net.jogtar.hu/jogszabaly?docid=a1200100.tv"
+    },
+    {
+     "kind": "police",
+     "name": "Rendőrség",
+     "url": "https://www.police.hu"
+    },
+    {
+     "kind": "dpa",
+     "name": "NAIH",
+     "url": "https://naih.hu"
+    }
+   ]
+  },
+  {
+   "id": "ID",
+   "emergency": "110",
+   "refs": [
+    "UU 12/2022 (TPKS), art. 14"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "UU 12/2022",
+     "url": "https://peraturan.go.id/files/uu12-2022.pdf"
+    },
+    {
+     "kind": "police",
+     "name": "Polri",
+     "url": "https://www.polri.go.id"
+    }
+   ]
+  },
+  {
+   "id": "IE",
+   "emergency": "112 or 999",
+   "refs": [
+    "Harassment, Harmful Communications and Related Offences Act 2020, s. 4"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "Irish Statute Book",
+     "url": "https://www.irishstatutebook.ie/eli/2020/act/32/enacted/en/html"
+    },
+    {
+     "kind": "police",
+     "name": "An Garda Síochána",
+     "url": "https://www.garda.ie"
+    },
+    {
+     "kind": "dpa",
+     "name": "Data Protection Commission",
+     "url": "https://www.dataprotection.ie"
+    }
+   ]
+  },
+  {
+   "id": "IN",
+   "emergency": "112",
+   "refs": [
+    "Bharatiya Nyaya Sanhita, s. 77",
+    "IT Act 2000, s. 66E"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "BNS s. 77",
+     "url": "https://devgan.in/bns/section/77/"
+    },
+    {
+     "kind": "report",
+     "name": "National Cyber Crime Reporting Portal",
+     "url": "https://cybercrime.gov.in"
+    }
+   ]
+  },
+  {
+   "id": "IT",
+   "emergency": "112",
+   "police": "113",
+   "refs": [
+    "Codice penale, art. 615 bis",
+    "Codice penale, art. 612 ter"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "Normattiva",
+     "url": "https://www.normattiva.it"
+    },
+    {
+     "kind": "report",
+     "name": "Commissariato di PS online",
+     "url": "https://www.commissariatodips.it"
+    },
+    {
+     "kind": "dpa",
+     "name": "Garante privacy",
+     "url": "https://www.garanteprivacy.it"
+    }
+   ]
+  },
+  {
+   "id": "JP",
+   "emergency": "110",
+   "refs": [
+    "性的姿態撮影等処罰法"
+   ],
+   "links": [
+    {
+     "kind": "police",
+     "name": "National Police Agency",
+     "url": "https://www.npa.go.jp/english"
+    },
+    {
+     "kind": "dpa",
+     "name": "Personal Information Protection Commission",
+     "url": "https://www.ppc.go.jp"
+    }
+   ]
+  },
+  {
+   "id": "KR",
+   "emergency": "112",
+   "refs": [
+    "Act on Special Cases Concerning the Punishment of Sexual Crimes, art. 14"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "Korea Legislation Research Institute",
+     "url": "https://elaw.klri.re.kr/eng_service/lawViewContent.do?hseq=71802"
+    },
+    {
+     "kind": "police",
+     "name": "Korean National Police Agency",
+     "url": "https://www.police.go.kr"
+    },
+    {
+     "kind": "dpa",
+     "name": "PIPC",
+     "url": "https://www.pipc.go.kr"
+    }
+   ]
+  },
+  {
+   "id": "MA",
+   "emergency": "19",
+   "refs": [
+    "Code pénal, art. 447-1"
+   ],
+   "links": [
+    {
+     "kind": "dpa",
+     "name": "CNDP",
+     "url": "https://www.cndp.ma"
+    }
+   ]
+  },
+  {
+   "id": "MX",
+   "emergency": "911",
+   "refs": [
+    "Código Penal Federal, art. 199 Octies"
+   ],
+   "links": []
+  },
+  {
+   "id": "NL",
+   "emergency": "112",
+   "police": "0900-8844",
+   "refs": [
+    "Wetboek van Strafrecht, art. 139f"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "Wetboek van Strafrecht",
+     "url": "https://wetten.overheid.nl/BWBR0001854"
+    },
+    {
+     "kind": "report",
+     "name": "Politie, aangifte doen",
+     "url": "https://www.politie.nl/aangifte-of-melding-doen"
+    },
+    {
+     "kind": "dpa",
+     "name": "Autoriteit Persoonsgegevens",
+     "url": "https://autoriteitpersoonsgegevens.nl"
+    }
+   ]
+  },
+  {
+   "id": "NO",
+   "emergency": "112 (police), 110 (fire), 113 (ambulance)",
+   "police": "02800",
+   "refs": [
+    "Straffeloven § 267"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "Lovdata",
+     "url": "https://lovdata.no"
+    },
+    {
+     "kind": "report",
+     "name": "Politiet",
+     "url": "https://www.politiet.no"
+    },
+    {
+     "kind": "dpa",
+     "name": "Datatilsynet",
+     "url": "https://www.datatilsynet.no"
+    }
+   ]
+  },
+  {
+   "id": "NZ",
+   "emergency": "111",
+   "police": "105",
+   "refs": [
+    "Crimes Act 1961, ss. 216G to 216N"
+   ],
+   "links": [
+    {
+     "kind": "police",
+     "name": "New Zealand Police",
+     "url": "https://www.police.govt.nz"
+    },
+    {
+     "kind": "dpa",
+     "name": "Privacy Commissioner",
+     "url": "https://www.privacy.org.nz"
+    },
+    {
+     "kind": "report",
+     "name": "Netsafe",
+     "url": "https://www.netsafe.org.nz"
+    }
+   ]
+  },
+  {
+   "id": "PL",
+   "emergency": "112",
+   "police": "997",
+   "refs": [
+    "Kodeks karny, art. 191a"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "ISAP, Kodeks karny",
+     "url": "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19970880553"
+    },
+    {
+     "kind": "police",
+     "name": "Policja",
+     "url": "https://www.policja.pl"
+    },
+    {
+     "kind": "dpa",
+     "name": "UODO",
+     "url": "https://uodo.gov.pl"
+    }
+   ]
+  },
+  {
+   "id": "PT",
+   "emergency": "112",
+   "refs": [
+    "Código Penal, art. 192",
+    "Código Penal, art. 199"
+   ],
+   "links": [
+    {
+     "kind": "report",
+     "name": "Queixas Eletrónicas",
+     "url": "https://queixaselectronicas.mai.gov.pt"
+    },
+    {
+     "kind": "dpa",
+     "name": "CNPD",
+     "url": "https://www.cnpd.pt"
+    }
+   ]
+  },
+  {
+   "id": "RO",
+   "emergency": "112",
+   "refs": [
+    "Cod penal, art. 226"
+   ],
+   "links": [
+    {
+     "kind": "police",
+     "name": "Poliția Română",
+     "url": "https://www.politiaromana.ro"
+    },
+    {
+     "kind": "dpa",
+     "name": "ANSPDCP",
+     "url": "https://www.dataprotection.ro"
+    }
+   ]
+  },
+  {
+   "id": "RU",
+   "emergency": "112",
+   "police": "102",
+   "refs": [
+    "Criminal Code, art. 137"
+   ],
+   "links": [
+    {
+     "kind": "dpa",
+     "name": "Roskomnadzor",
+     "url": "https://www.rkn.gov.ru"
+    }
+   ]
+  },
+  {
+   "id": "SE",
+   "emergency": "112",
+   "police": "114 14",
+   "refs": [
+    "Brottsbalken 4 kap. 6 a §"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "Riksdagen, Brottsbalken",
+     "url": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/brottsbalk-1962700_sfs-1962-700"
+    },
+    {
+     "kind": "report",
+     "name": "Polisen",
+     "url": "https://polisen.se"
+    },
+    {
+     "kind": "dpa",
+     "name": "IMY",
+     "url": "https://www.imy.se"
+    }
+   ]
+  },
+  {
+   "id": "TH",
+   "emergency": "191",
+   "police": "1155",
+   "refs": [
+    "Criminal Code",
+    "Computer Crime Act"
+   ],
+   "links": [
+    {
+     "kind": "police",
+     "name": "Tourist Police",
+     "url": "https://www.touristpolice.go.th"
+    }
+   ]
+  },
+  {
+   "id": "TN",
+   "emergency": "197",
+   "refs": [
+    "Loi organique 2004-63"
+   ],
+   "links": [
+    {
+     "kind": "dpa",
+     "name": "INPDP",
+     "url": "https://www.inpdp.nat.tn"
+    }
+   ]
+  },
+  {
+   "id": "TR",
+   "emergency": "112",
+   "police": "155",
+   "refs": [
+    "Türk Ceza Kanunu, md. 134"
+   ],
+   "links": [
+    {
+     "kind": "dpa",
+     "name": "KVKK",
+     "url": "https://www.kvkk.gov.tr"
+    }
+   ]
+  },
+  {
+   "id": "UA",
+   "emergency": "112 or 102",
+   "police": "102",
+   "refs": [
+    "Criminal Code, art. 182"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "Verkhovna Rada, Criminal Code",
+     "url": "https://zakon.rada.gov.ua/laws/show/2341-14"
+    },
+    {
+     "kind": "police",
+     "name": "Police nationale",
+     "url": "https://www.npu.gov.ua"
+    },
+    {
+     "kind": "dpa",
+     "name": "Ombudsman",
+     "url": "https://www.ombudsman.gov.ua"
+    }
+   ]
+  },
+  {
+   "id": "US",
+   "emergency": "911",
+   "refs": [
+    "18 U.S.C. § 1801",
+    "State voyeurism statutes"
+   ],
+   "links": [
+    {
+     "kind": "law",
+     "name": "US Code, 18 U.S.C. § 1801 (GovInfo)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-108publ495/html/PLAW-108publ495.htm"
+    }
+   ]
+  },
+  {
+   "id": "ZA",
+   "emergency": "10111",
+   "refs": [
+    "Common law, crimen injuria"
+   ],
+   "links": [
+    {
+     "kind": "police",
+     "name": "SAPS",
+     "url": "https://www.saps.gov.za"
+    },
+    {
+     "kind": "dpa",
+     "name": "Information Regulator",
+     "url": "https://inforegulator.org.za"
+    }
+   ]
+  }
+ ]
+}

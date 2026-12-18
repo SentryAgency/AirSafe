@@ -7,8 +7,10 @@ import { prefs } from './prefs.svelte'
 import type { Lang } from './types'
 
 export interface Link {
-  /** Dictionary key of the link text. */
-  k: string
+  /** law, police, report, dpa (countries); policy, help, contact, refund (platforms). Its label is kit.link.<kind>. */
+  kind: string
+  /** Name of the site or body, not translated (Légifrance, CNIL). */
+  name: string
   url: string
 }
 
@@ -32,6 +34,10 @@ export interface Country {
 export const PLATFORMS = (data as unknown as { platforms: Platform[] }).platforms ?? []
 export const COUNTRIES = (data as unknown as { countries: Country[] }).countries ?? []
 export const GENERIC = 'XX'
+
+/** Country of the kit and of the reports: the user's choice, else the guess. */
+export const currentCountry = (): string => (prefs.country === GENERIC ? GENERIC : (known(prefs.country) ?? guessCountry()))
+export const countryOf = (id: string): Country | undefined => COUNTRIES.find((c) => c.id === id)
 
 /** Country name in the interface language, from the browser's own data. */
 export function countryName(id: string, lang: Lang = prefs.lang): string {

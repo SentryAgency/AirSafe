@@ -36,7 +36,10 @@ let themeChosen = storedTheme != null
 export const prefs = $state({
   lang: load<Lang | null>('airsafe.lang', null) ?? systemLang(),
   theme: storedTheme ?? (sys.matches ? 'light' : 'dark'),
-} as { lang: Lang; theme: Theme })
+  /** Country and platform chosen in the kit; null until the user picks one (the kit then guesses). */
+  country: load<string | null>('airsafe.country', null),
+  platform: load<string>('airsafe.platform', 'airbnb'),
+} as { lang: Lang; theme: Theme; country: string | null; platform: string })
 
 function apply() {
   document.documentElement.dataset.theme = prefs.theme
@@ -55,6 +58,16 @@ export function toggleTheme() {
   themeChosen = true
   save('airsafe.theme', prefs.theme)
   apply()
+}
+
+export function setCountry(id: string) {
+  prefs.country = id
+  save('airsafe.country', id)
+}
+
+export function setPlatform(id: string) {
+  prefs.platform = id
+  save('airsafe.platform', id)
 }
 
 export function setLang(lang: Lang) {
