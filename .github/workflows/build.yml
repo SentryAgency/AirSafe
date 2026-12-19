@@ -24,8 +24,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       # Signing is attempted for version tags and manual runs only. Each platform still skips it
-      # when its secrets are missing (forks, pull requests, a fresh clone).
-      SIGN: ${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' }}
+      # when its secrets are missing (forks, pull requests, a fresh clone). The name avoids SIGN,
+      # which linuxdeploy reads as a request to GPG-sign the AppImage.
+      SIGN_PACKAGES: ${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -54,12 +55,11 @@ jobs:
         run: cargo test --lib --manifest-path src-tauri/Cargo.toml
       # Compiles with no signing secret in the environment, so npm scripts and Vite never see them.
       - name: Compile
-        if: runner.os != 'Linux'
         run: npx tauri build ${{ runner.os == 'macOS' && '--target universal-apple-darwin' || '' }} --no-bundle
 
       - name: Prepare Windows signing
         id: winsign
-        if: runner.os == 'Windows' && env.SIGN == 'true'
+        if: runner.os == 'Windows' && env.SIGN_PACKAGES == 'true'
         shell: pwsh
         env:
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
@@ -99,26 +99,19 @@ jobs:
 
       # Tauri treats an empty variable as set (std::env::var_os), so the variables whose secret is
       # missing are removed before it runs. Otherwise macOS would try to import an empty certificate.
-      # Linux has no signing secret and keeps the one-step build. Splitting it made linuxdeploy fail on the runner
-      # when it built the AppImage. --verbose prints the linuxdeploy output if it fails again.
-      - name: Build
-        if: runner.os == 'Linux'
-        run: npx tauri build --verbose
-
       - name: Package
-        if: runner.os != 'Linux'
         shell: bash
         env:
           WIN_SIGN: ${{ steps.winsign.outputs.enabled }}
           AZURE_TENANT_ID: ${{ steps.winsign.outputs.enabled == 'true' && secrets.AZURE_TENANT_ID || '' }}
           AZURE_CLIENT_ID: ${{ steps.winsign.outputs.enabled == 'true' && secrets.AZURE_CLIENT_ID || '' }}
           AZURE_CLIENT_SECRET: ${{ steps.winsign.outputs.enabled == 'true' && secrets.AZURE_CLIENT_SECRET || '' }}
-          APPLE_CERTIFICATE: ${{ runner.os == 'macOS' && env.SIGN == 'true' && secrets.APPLE_CERTIFICATE || '' }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ runner.os == 'macOS' && env.SIGN == 'true' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
-          APPLE_SIGNING_IDENTITY: ${{ runner.os == 'macOS' && env.SIGN == 'true' && secrets.APPLE_SIGNING_IDENTITY || '' }}
-          APPLE_API_KEY: ${{ runner.os == 'macOS' && env.SIGN == 'true' && secrets.APPLE_API_KEY || '' }}
-          APPLE_API_ISSUER: ${{ runner.os == 'macOS' && env.SIGN == 'true' && secrets.APPLE_API_ISSUER || '' }}
-          APPLE_API_KEY_P8: ${{ runner.os == 'macOS' && env.SIGN == 'true' && secrets.APPLE_API_KEY_P8 || '' }}
+          APPLE_CERTIFICATE: ${{ runner.os == 'macOS' && env.SIGN_PACKAGES == 'true' && secrets.APPLE_CERTIFICATE || '' }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ runner.os == 'macOS' && env.SIGN_PACKAGES == 'true' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
+          APPLE_SIGNING_IDENTITY: ${{ runner.os == 'macOS' && env.SIGN_PACKAGES == 'true' && secrets.APPLE_SIGNING_IDENTITY || '' }}
+          APPLE_API_KEY: ${{ runner.os == 'macOS' && env.SIGN_PACKAGES == 'true' && secrets.APPLE_API_KEY || '' }}
+          APPLE_API_ISSUER: ${{ runner.os == 'macOS' && env.SIGN_PACKAGES == 'true' && secrets.APPLE_API_ISSUER || '' }}
+          APPLE_API_KEY_P8: ${{ runner.os == 'macOS' && env.SIGN_PACKAGES == 'true' && secrets.APPLE_API_KEY_P8 || '' }}
         run: |
           set -euo pipefail
           for v in AZURE_TENANT_ID AZURE_CLIENT_ID AZURE_CLIENT_SECRET APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD \
