@@ -31,7 +31,7 @@ Le style attendu est celui d'un expert qui rédige une note. Chaque phrase est c
 
 ## État de la version 2.1.0
 
-La version 2.1.0 est terminée sur la branche `main`. Le code compile, `svelte-check` ne signale aucune erreur et les tests Rust passent. Les binaires Windows et Linux du dossier `release/` correspondent à ce code. Le tag `v2.1.0` n'est pas encore poussé, car il publie la release et demande l'accord de l'utilisateur.
+La version 2.1.0 est terminée sur la branche `main`. Le code compile, `svelte-check` ne signale aucune erreur et les tests Rust passent. Les binaires Windows et Linux du dossier `release/` correspondent à ce code. La release 2.1.0 est publiée sur GitHub depuis le tag `v2.1.0` (commit 961e93d), avec les paquets Windows, Linux et macOS. Dans la CI, la variable qui active la signature s'appelle `SIGN_PACKAGES`, car linuxdeploy lit une variable `SIGN` comme une demande de signature GPG de l'AppImage.
 
 ## Contenu de la version
 
