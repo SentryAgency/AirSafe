@@ -54,6 +54,7 @@ jobs:
         run: cargo test --lib --manifest-path src-tauri/Cargo.toml
       # Compiles with no signing secret in the environment, so npm scripts and Vite never see them.
       - name: Compile
+        if: runner.os != 'Linux'
         run: npx tauri build ${{ runner.os == 'macOS' && '--target universal-apple-darwin' || '' }} --no-bundle
 
       - name: Prepare Windows signing
@@ -98,7 +99,14 @@ jobs:
 
       # Tauri treats an empty variable as set (std::env::var_os), so the variables whose secret is
       # missing are removed before it runs. Otherwise macOS would try to import an empty certificate.
+      # Linux has no signing secret and keeps the one-step build. Splitting it made linuxdeploy fail on the runner
+      # when it built the AppImage. --verbose prints the linuxdeploy output if it fails again.
+      - name: Build
+        if: runner.os == 'Linux'
+        run: npx tauri build --verbose
+
       - name: Package
+        if: runner.os != 'Linux'
         shell: bash
         env:
           WIN_SIGN: ${{ steps.winsign.outputs.enabled }}
